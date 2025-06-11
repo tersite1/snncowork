@@ -1,0 +1,126 @@
+# ========================================
+# STRAW Model Configuration (Simplified 4-Stage Pipeline)
+# SENC → MSP → LI → SC (50% complexity reduction)
+# ========================================
+
+# ---------- Dataset Configuration ----------
+dataset_type: dvs_gesture
+data_path: /mnt/server7_hard3/jaden/V5_STRAW/DvsGesture/events_np
+encoding_mode: rate              # "rate", "ttfs", "hybrid"
+preserve_sparsity: true          # SNN sparsity 보존
+temporal_jitter: true           # 훈련 시 temporal jitter
+
+# ---------- Simplified Model Architecture ----------
+model: STRAW
+model_size: base                 # tiny, small, base, large
+embed_dim: 384
+input_size: 128
+num_classes: 11
+time_steps: 16
+T: 16                           # 호환성을 위해 유지
+T_train: 16
+dt: 1.0                         # 단순화된 모델 기본값
+in_channels: 2
+
+# Simplified STRAW parameters (4-stage pipeline only)
+patch_scales: [4, 8, 16]        # MSP에서 사용
+tau_mem: 2.0                    # LIF 뉴런 membrane time constant
+threshold_scale: 0.5            # Adaptive threshold 초기값
+adaptive_threshold: true        # Adaptive LIF 활성화
+competition_strength: 1.0       # LI 경쟁 강도
+num_neighbors: 8                # LI 이웃 수
+
+# 제거된 복잡한 파라미터들 (단순화로 인해 불필요)
+# num_hierarchical_levels: 3     # HA 레이어 제거됨
+# max_neighbors: 16               # SNAP 제거됨  
+# timing_temperature: 1.2        # 복잡한 타이밍 제거됨
+# enable_mapping_trace: true     # 단순화됨
+# snap_*: 모든 SNAP 파라미터     # SNAP 레이어 제거됨
+
+# ---------- Training Configuration ----------
+epochs: 200                     # 단순화된 모델은 빠른 수렴
+batch_size: 8                # 안정성을 위해 감소
+amp: true                 # 단순화된 모델에서는 불필요
+grad_clip: 1.0                  # 기본값
+gradient_accumulation_steps: 1  # 단순화
+
+# ---------- Optimizer & Learning Rate ----------
+optimizer: adamw
+lr: 0.0001                        # 단순화된 모델은 높은 학습률 필요
+weight_decay: 0.0001            # train.py 기본값
+min_lr: 0.000001               # lr/10000
+
+# ---------- LR Scheduler (Simplified) ----------
+scheduler: cosine               # 단순한 cosine annealing
+step_size: 30                   # step scheduler용 (사용하지 않음)
+gamma: 0.1                      # step scheduler용 (사용하지 않음)
+patience: 10                    # plateau scheduler용 (사용하지 않음)
+
+# ---------- SNN-Specific Loss Function ----------
+spike_reg_weight: 0.05          # 스파이크 활동 정규화
+diversity_weight: 0.05          # 로짓 다양성 촉진
+temporal_weight: 0.02           # 시간적 일관성
+ttfs_beta: 1.0                  # TTFS 인코딩 강도 (ttfs 모드용)
+
+# ---------- Regularization ----------
+dropout: 0.2                    # 단순화된 모델 기본값
+early_stopping: true
+early_stopping_patience: 15
+
+# ---------- Class Imbalance (선택적) ----------
+use_class_weights: true
+class_weight_method: balanced
+max_sample_batches: 10          # 단순화
+
+# ---------- Data Augmentation (Simplified) ----------
+augment: true                   # 기본 증강만 사용
+
+# ---------- Checkpointing & Resume ----------
+output_dir: outputs/straw_simplified_4stage
+resume: null
+save_interval: 10
+print_freq: 20
+
+# ---------- Visualization & Debugging ----------
+visualize: true
+viz_freq: 10                    # 더 자주 시각화
+enable_spike_histogram: true    # SNN 분석
+
+# ---------- System Configuration ----------
+device: cuda
+num_workers: 2                  # SNN sparse data 최적화
+pin_memory: false               # SNN에서는 비활성화
+seed: 42
+
+# ---------- Neptune Logging (선택적) ----------
+enable_neptune: true
+neptune_project: "tersite1/STRAW"
+neptune_api_token: "eyJhcGlfYWRkcmVzcyI6Imh0dHBzOi8vYXBwLm5lcHR1bmUuYWkiLCJhcGlfdXJsIjoiaHR0cHM6Ly9hcHAubmVwdHVuZS5haSIsImFwaV9rZXkiOiIyZGI1MDUzMi0xNWE5LTQxZTEtYTFkZS1jM2E3NzJiNzY3ZmEifQ=="
+neptune_run_name: "straw_4stage_simplified"
+neptune_tags: ["STRAW", "Simplified", "4-Stage", "SNN", "DVS"]
+neptune_log_frequency: 1
+
+# ---------- Test Configuration ----------
+test_batch_size: 32             # 메모리 안정성
+test_output_dir: test_results_simplified
+test_save_predictions: true
+test_visualize: true
+test_spike_analysis: true       # SNN 분석
+
+# ========================================
+# SNN-Specific Advanced Settings
+# ========================================
+surrogate_type: gaussian        # gaussian, exponential, arctangent, sigmoid, triangular
+
+# 제거된 V3 특화 설정들 (단순화로 인해 불필요)
+# lif_learning_rate_scale: 5.0     # 단순화된 LIF
+# lif_regularization_weight: 0.01  # 내장된 정규화 사용
+# ha_attention_dropout: 0.1        # HA 레이어 제거됨
+# ha_aggregation_mode: attention   # HA 레이어 제거됨
+
+# ========================================
+# Compatibility Settings
+# ========================================
+# 기존 코드와의 호환성을 위한 설정들
+input_channels: 2               # DVS 호환
+spatial_down: 16                # SENC 공간 다운샘플링

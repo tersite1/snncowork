@@ -1,0 +1,10 @@
+{
+  "mode": "async",
+  "containerId": "9f0e7e49-c070-47c7-a2b3-7109ba10468a",
+  "containerType": "run",
+  "structureVersion": 3,
+  "os": "Linux-6.8.0-59-generic-x86_64-with-glibc2.35",
+  "pythonVersion": "3.10.16 (main, Dec 11 2024, 16:24:50) [GCC 11.2.0]",
+  "neptuneClientVersion": "1.13.0",
+  "createdAt": "2025-06-02T06:32:51.356576+00:00"
+}

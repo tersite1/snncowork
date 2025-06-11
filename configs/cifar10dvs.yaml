@@ -1,0 +1,101 @@
+# ========================================
+# STRAW Model Configuration - CIFAR10-DVS
+# ========================================
+
+# ---------- System / DDP ----------
+device: cuda
+distributed: true
+sync_bn: true
+num_workers: 4
+seed: 42
+
+# ---------- Dataset ----------
+dataset_type: cifar10_dvs  # ← 변경: dvs_gesture → cifar10_dvs
+data_path: /path/to/CIFAR10-DVS  # ← 사용자의 실제 경로로 변경
+encoding: direct  # 'direct', 'rate', 'temporal'
+
+# ---------- Model Architecture ----------
+model: STRAW
+model_size: large  # 'tiny', 'small', 'base', 'large'
+embed_dim: 512
+input_size: 128    # ← 동일: 128x128 해상도
+num_classes: 10    # ← 변경: 11 → 10 (CIFAR-10 클래스)
+time_steps: 12     # ← 변경: 16 → 12 (CIFAR10-DVS 최적값)
+T: 12              # ← 동일하게 변경
+T_train: 12        # ← 동일하게 변경
+dt: 0.083
+
+# STRAW-specific parameters
+patch_scales: [4, 8, 16]
+num_hierarchical_levels: 4 
+max_neighbors: 20
+tau_mem: 0.5
+threshold_scale: 1.5
+timing_temperature: 2.0
+enable_mapping_trace: true
+
+# SNAP (Spiking Neural Adaptive Patches) parameters
+snap_adaptive_mode: per_scale
+snap_init_radius: 2.0
+snap_min_radius: 0.5
+snap_max_radius: 8.0
+
+# ---------- Training Schedule ----------
+epochs: 300        # ← 변경: 500 → 300 (CIFAR10-DVS는 더 빠르게 수렴)
+batch_size: 32     # ← 변경: 64 → 32 (안정성)
+amp: true
+grad_clip: 1.0
+gradient_accumulation_steps: 2  # ← 변경: 1 → 2 (effective batch size 64 유지)
+
+# ---------- Optimizer & LR ----------
+optimizer: adam
+lr: 2e-4           # ← 변경: 3e-4 → 2e-4 (약간 낮춤)
+weight_decay: 1e-4
+
+# ---------- LR Scheduler ----------
+scheduler: cosine
+min_lr: 1e-6
+step_size: 30
+gamma: 0.1
+patience: 10
+
+# ---------- Regularization ----------
+label_smoothing: 0.1
+
+# ---------- Early Stopping ----------
+early_stopping: false
+early_stopping_patience: 15
+
+# ---------- Class Imbalance ----------
+use_class_weights: false  # ← 변경: true → false (CIFAR10-DVS는 균등분포)
+class_weight_method: balanced
+max_sample_batches: 10
+
+# ---------- Data Augmentation ----------
+data_aug:
+  strong: false
+
+# ---------- Checkpointing & Resume ----------
+output_dir: outputs/cifar10_dvs_straw
+resume: null
+save_interval: 10
+print_freq: 50
+
+# ---------- Visualization & Debugging ----------
+visualize: true
+viz_freq: 10
+snap_viz_freq: 5
+
+# ---------- Neptune Logging ----------
+enable_neptune: true
+neptune:
+  enabled: true
+  project: "tersite1/STRAW"
+  api_token: "eyJhcGlfYWRkcmVzcyI6Imh0dHBzOi8vYXBwLm5lcHR1bmUuYWkiLCJhcGlfdXJsIjoiaHR0cHM6Ly9hcHAubmVwdHVuZS5haSIsImFwaV9rZXkiOiIyZGI1MDUzMi0xNWE5LTQxZTEtYTFkZS1jM2E3NzJiNzY3ZmEifQ=="
+  run_name: "straw_v5_cifar10_dvs"
+  tags: ["STRAW", "SNAP", "SNN", "CIFAR10-DVS", "v5"]
+
+# ---------- Advanced Training Options ----------
+fp16: false
+use_ema: false
+ema_decay: 0.9999

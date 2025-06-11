@@ -1,0 +1,70 @@
+# ────────── Dataset ──────────
+dataset_type: "cifar100"
+encoding: "direct"             
+
+# ────────── System / DDP ──────────
+device: cuda
+distributed: true
+sync_bn: true
+num_workers: 4                 
+
+# ────────── Optimizer & LR ────────
+optimizer: adamw               
+lr: 0.001                      
+weight_decay: 0.0005           # ★ CIFAR-100은 더 강한 정규화
+amp: true
+grad_clip: 1.0                 
+
+# ────────── LR scheduler ─────────
+scheduler: cosine              
+T_max: 300                     # ★ 더 긴 훈련
+eta_min: 1e-6                  
+
+# ────────── Regularization ───────
+label_smoothing: 0.2           # ★ CIFAR-100은 더 강한 스무딩
+
+# ────────── Training schedule ────
+epochs: 300                    # ★ CIFAR-100은 더 긴 훈련 필요
+batch_size: 32                 
+T: 1                           
+T_train: 1                     
+
+# ────────── Class imbalance ──────
+class_weight: null             # ★ CIFAR-100도 균형잡힌 데이터셋
+max_sample_batches: 10         
+
+# ────────── Model config ─────────
+model: STRAW
+embed_dim: 256
+input_size: 128
+num_classes: 100               # ★ CIFAR-100 클래스
+repeat: 4
+num_heads: 8
+
+# SREF / STAG 하이퍼
+stag_kwargs:
+  num_heads: 8
+  gating_warmup: 5             
+sref_kwargs:
+  timing_scale: 0.9            
+  gate_floor: 0.1              
+
+# ────────── Data / I/O ───────────
+data_path: /mnt/server7_hard3/jaden/STRAW_V4/data
+output_dir: outputs/straw_cifar100
+save_interval: 30              # ★ 더 긴 저장 간격
+print_freq: 50
+log_interval: 10
+seed: 42
+
+# ────────── Neptune ─────────────
+neptune:
+  enabled: true
+  project: "tersite1/STRAW"
+  api_token: "eyJhcGlfYWRkcmVzcyI6Imh0dHBzOi8vYXBwLm5lcHR1bmUuYWkiLCJhcGlfdXJsIjoiaHR0cHM6Ly9hcHAubmVwdHVuZS5haSIsImFwaV9rZXkiOiIyZGI1MDUzMi0xNWE5LTQxZTEtYTFkZS1jM2E3NzJiNzY3ZmEifQ=="
+  run_name: "straw_cifar100"
+  tags: ["snn", "cifar100", "static_image"]
+
+# ────────── Data Augmentation ────
+data_aug:
+  strong: false                

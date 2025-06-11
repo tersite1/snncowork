@@ -1,0 +1,46 @@
+{"obj": {"type": "AssignString", "path": ["sys", "name"], "value": "straw_eventaug_98percent"}, "version": 1, "at": 1748841154.9927328}
+{"obj": {"type": "AssignString", "path": ["sys", "description"], "value": ""}, "version": 2, "at": 1748841154.9943278}
+{"obj": {"type": "AssignString", "path": ["monitoring", "d86566ba", "hostname"], "value": "server17"}, "version": 3, "at": 1748841154.9954336}
+{"obj": {"type": "AssignString", "path": ["sys", "hostname"], "value": "server17"}, "version": 4, "at": 1748841154.9964771}
+{"obj": {"type": "AssignString", "path": ["monitoring", "d86566ba", "pid"], "value": "800084"}, "version": 5, "at": 1748841154.997698}
+{"obj": {"type": "AssignString", "path": ["monitoring", "d86566ba", "tid"], "value": "125644833924928"}, "version": 6, "at": 1748841154.99875}
+{"obj": {"type": "AddStrings", "path": ["sys", "tags"], "values": ["STRAW", "OPTIMIZED", "98PERCENT", "EventAug"]}, "version": 7, "at": 1748841154.9997556}
+{"obj": {"type": "AssignBool", "path": ["sys", "failed"], "value": false}, "version": 8, "at": 1748841155.0007453}
+{"obj": {"type": "ClearStringLog", "path": ["monitoring", "d86566ba", "stdout"]}, "version": 9, "at": 1748841155.0018632}
+{"obj": {"type": "ClearStringLog", "path": ["monitoring", "d86566ba", "stderr"]}, "version": 10, "at": 1748841155.0028498}
+{"obj": {"type": "AssignString", "path": ["source_code", "entrypoint"], "value": "train.py"}, "version": 11, "at": 1748841155.0044894}
+{"obj": {"type": "UploadFileSet", "path": ["source_code", "files"], "file_globs": ["/mnt/server7_hard3/jaden/V5_STRAW/train.py"], "reset": "False"}, "version": 12, "at": 1748841155.005729}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "d86566ba", "cpu"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 13, "at": 1748841155.0329287}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "d86566ba", "cpu"]}, "version": 14, "at": 1748841155.0344834}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "d86566ba", "memory"], "min": 0.0, "max": 1007.7061805725098, "unit": "GB"}, "version": 15, "at": 1748841155.035578}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "d86566ba", "memory"]}, "version": 16, "at": 1748841155.0365732}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "d86566ba", "gpu_0"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 17, "at": 1748841155.0376675}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "d86566ba", "gpu_0"]}, "version": 18, "at": 1748841155.0385642}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "d86566ba", "gpu_1"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 19, "at": 1748841155.039558}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "d86566ba", "gpu_1"]}, "version": 20, "at": 1748841155.0404265}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "d86566ba", "gpu_memory_0"], "min": 0.0, "max": 80.0, "unit": "GB"}, "version": 21, "at": 1748841155.041622}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "d86566ba", "gpu_memory_0"]}, "version": 22, "at": 1748841155.0425024}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "d86566ba", "gpu_memory_1"], "min": 0.0, "max": 80.0, "unit": "GB"}, "version": 23, "at": 1748841155.0434413}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "d86566ba", "gpu_memory_1"]}, "version": 24, "at": 1748841155.0443048}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "d86566ba", "gpu_power_0"], "min": 0.0, "max": 350, "unit": "W"}, "version": 25, "at": 1748841155.0454602}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "d86566ba", "gpu_power_0"]}, "version": 26, "at": 1748841155.046338}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "d86566ba", "gpu_power_1"], "min": 0.0, "max": 350, "unit": "W"}, "version": 27, "at": 1748841155.047267}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "d86566ba", "gpu_power_1"]}, "version": 28, "at": 1748841155.0481997}
+{"obj": {"type": "AssignString", "path": ["config", "dataset_type"], "value": "dvs_gesture"}, "version": 29, "at": 1748841155.050476}
+{"obj": {"type": "AssignInt", "path": ["config", "model", "embed_dim"], "value": 384}, "version": 30, "at": 1748841155.0515535}
+{"obj": {"type": "AssignInt", "path": ["config", "model", "input_size"], "value": 128}, "version": 31, "at": 1748841155.0525634}
+{"obj": {"type": "AssignInt", "path": ["config", "model", "num_classes"], "value": 11}, "version": 32, "at": 1748841155.0537553}
+{"obj": {"type": "AssignInt", "path": ["config", "model", "time_steps"], "value": 4}, "version": 33, "at": 1748841155.0547183}
+{"obj": {"type": "AssignInt", "path": ["config", "training", "epochs"], "value": 250}, "version": 34, "at": 1748841155.0556986}
+{"obj": {"type": "AssignInt", "path": ["config", "training", "batch_size"], "value": 64}, "version": 35, "at": 1748841155.0566812}
+{"obj": {"type": "AssignFloat", "path": ["config", "training", "learning_rate"], "value": 0.0001}, "version": 36, "at": 1748841155.0576634}
+{"obj": {"type": "AssignFloat", "path": ["config", "training", "weight_decay"], "value": 0.01}, "version": 37, "at": 1748841155.0587168}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "d86566ba", "memory"], "values": [{"value": 26.615497589111328, "step": null, "ts": 1748841155.0496821}]}, "version": 38, "at": 1748841155.0597937}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "d86566ba", "stdout"], "values": [{"value": "[INFO] Neptune run initialized: https://app.neptune.ai/tersite1/STRAW/e/STRAW-858", "step": null, "ts": 1748841155.0616171}]}, "version": 39, "at": 1748841155.0617504}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "d86566ba", "gpu_memory_0"], "values": [{"value": 0.3255615234375, "step": null, "ts": 1748841155.0496821}]}, "version": 40, "at": 1748841155.0634418}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "d86566ba", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748841155.0645669}]}, "version": 41, "at": 1748841155.0646293}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "d86566ba", "gpu_memory_1"], "values": [{"value": 0.3255615234375, "step": null, "ts": 1748841155.0496821}]}, "version": 42, "at": 1748841155.066085}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "d86566ba", "stdout"], "values": [{"value": "[INFO] Using dataset: dvs_gesture", "step": null, "ts": 1748841155.0671415}]}, "version": 43, "at": 1748841155.0672002}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "d86566ba", "gpu_power_0"], "values": [{"value": 24.217, "step": null, "ts": 1748841155.0496821}]}, "version": 44, "at": 1748841155.0685081}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "d86566ba", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748841155.0697236}]}, "version": 45, "at": 1748841155.0697799}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "d86566ba", "gpu_power_1"], "values": [{"value": 23.135, "step": null, "ts": 1748841155.0496821}]}, "version": 46, "at": 1748841155.0715468}

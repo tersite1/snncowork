@@ -1,0 +1,6 @@
+outputs/
+outputs_backup/
+test_results_multi_gpu/
+cifar10dvs.zip
+data/
+DvsGesture/

@@ -1,0 +1,91 @@
+# ========================================
+# 완전한 Config 기반 설정
+# ========================================
+
+# 기본 설정
+data_path: /mnt/server7_hard3/jaden/V5_STRAW/DvsGesture/events_np
+output_dir: outputs/straw_config_only
+model_size: base
+embed_dim: 384
+input_size: 128
+num_classes: 11
+time_steps: 16
+
+# 훈련 설정
+epochs: 300
+batch_size: 8
+lr: 0.0005
+weight_decay: 0.001
+grad_clip: 0.5
+amp: false
+
+# ✅ 문제되던 설정들을 config로 이동
+use_class_weights: true    # --use_class_weights 대체
+visualize: true           # --visualize 대체
+viz_freq: 5              # --viz_freq 5 대체
+
+# SNN 파라미터
+tau_mem: 2.5
+threshold_scale: 0.3
+adaptive_threshold: true
+dt: 1.0
+in_channels: 2
+spatial_down: 16
+surrogate_type: super_spike
+target_activity: 0.15
+competition_strength: 0.5
+num_neighbors: 6
+classifier_lr_multiplier: 5.0
+
+# Loss 설정
+loss:
+  temporal_weight: 0.2
+  efficiency_weight: 0.1
+  label_smoothing: 0.1
+
+# 데이터 증강
+data_aug:
+  enabled: true
+  event_zoom:
+    enabled: true
+    alpha: 2.0
+    beta: 2.0
+    prob: 0.7
+  event_drop:
+    enabled: true
+    drop_ratio: 0.15
+    prob: 0.6
+  temporal_jitter:
+    enabled: false
+    jitter_ratio: 0.1
+    prob: 0.4
+  geometric:
+    horizontal_flip: 0.5
+    gaussian_noise:
+      enabled: false
+      prob: 0.2
+      std: 0.005
+
+# 시스템 설정
+num_workers: 12
+pin_memory: true
+persistent_workers: true
+seed: 42
+validation_split: 0.2
+encoding_mode: rate
+preserve_sparsity: true
+temporal_jitter: false
+
+# 스케줄러
+scheduler: cosine
+min_lr: 0.00001
+
+# Neptune 로깅
+enable_neptune: true
+neptune:
+  enabled: true
+  project: "tersite1/STRAW"
+  api_token: "eyJhcGlfYWRkcmVzcyI6Imh0dHBzOi8vYXBwLm5lcHR1bmUuYWkiLCJhcGlfdXJsIjoiaHR0cHM6Ly9hcHAubmVwdHVuZS5haSIsImFwaV9rZXkiOiIyZGI1MDUzMi0xNWE5LTQxZTEtYTFkZS1jM2E3NzJiNzY3ZmEifQ=="
+  run_name: "straw_config_only"
+  tags: ["STRAW", "Config-Only"]
+  log_frequency: 50

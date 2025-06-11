@@ -1,0 +1,288 @@
+{"obj": {"type": "AssignString", "path": ["sys", "name"], "value": "straw_v4_dvs_gesture"}, "version": 1, "at": 1748403607.158388}
+{"obj": {"type": "AssignString", "path": ["sys", "description"], "value": ""}, "version": 2, "at": 1748403607.1587057}
+{"obj": {"type": "AssignString", "path": ["monitoring", "9da410d5", "hostname"], "value": "server7"}, "version": 3, "at": 1748403607.1588545}
+{"obj": {"type": "AssignString", "path": ["sys", "hostname"], "value": "server7"}, "version": 4, "at": 1748403607.1589744}
+{"obj": {"type": "AssignString", "path": ["monitoring", "9da410d5", "pid"], "value": "24911"}, "version": 5, "at": 1748403607.1590896}
+{"obj": {"type": "AssignString", "path": ["monitoring", "9da410d5", "tid"], "value": "140592093438464"}, "version": 6, "at": 1748403607.1591983}
+{"obj": {"type": "AddStrings", "path": ["sys", "tags"], "values": ["STRAW", "snn", "v4", "dvsgesture"]}, "version": 7, "at": 1748403607.1593292}
+{"obj": {"type": "AssignBool", "path": ["sys", "failed"], "value": false}, "version": 8, "at": 1748403607.1594284}
+{"obj": {"type": "ClearStringLog", "path": ["monitoring", "9da410d5", "stdout"]}, "version": 9, "at": 1748403607.1595674}
+{"obj": {"type": "ClearStringLog", "path": ["monitoring", "9da410d5", "stderr"]}, "version": 10, "at": 1748403607.1596694}
+{"obj": {"type": "AssignString", "path": ["source_code", "entrypoint"], "value": "train.py"}, "version": 11, "at": 1748403607.1602619}
+{"obj": {"type": "UploadFileSet", "path": ["source_code", "files"], "file_globs": ["/mnt/server7_hard3/jaden/V5_STRAW/train.py"], "reset": "False"}, "version": 12, "at": 1748403607.1604087}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "cpu"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 13, "at": 1748403607.1779776}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "cpu"]}, "version": 14, "at": 1748403607.1781156}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "memory"], "min": 0.0, "max": 62.77330780029297, "unit": "GB"}, "version": 15, "at": 1748403607.1782894}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "memory"]}, "version": 16, "at": 1748403607.1783774}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_0"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 17, "at": 1748403607.178626}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_0"]}, "version": 18, "at": 1748403607.1787336}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_1"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 19, "at": 1748403607.1789036}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_1"]}, "version": 20, "at": 1748403607.1789773}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_2"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 21, "at": 1748403607.1791317}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_2"]}, "version": 22, "at": 1748403607.1792023}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_3"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 23, "at": 1748403607.1793447}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_3"]}, "version": 24, "at": 1748403607.179413}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_4"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 25, "at": 1748403607.1795456}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_4"]}, "version": 26, "at": 1748403607.179618}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_5"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 27, "at": 1748403607.179749}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_5"]}, "version": 28, "at": 1748403607.1798275}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_6"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 29, "at": 1748403607.1799603}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_6"]}, "version": 30, "at": 1748403607.1800265}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_7"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 31, "at": 1748403607.1801562}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_7"]}, "version": 32, "at": 1748403607.1802204}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_memory_0"], "min": 0.0, "max": 12.0, "unit": "GB"}, "version": 33, "at": 1748403607.1803513}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_memory_0"]}, "version": 34, "at": 1748403607.1804166}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_memory_1"], "min": 0.0, "max": 12.0, "unit": "GB"}, "version": 35, "at": 1748403607.1805542}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_memory_1"]}, "version": 36, "at": 1748403607.180626}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_memory_2"], "min": 0.0, "max": 12.0, "unit": "GB"}, "version": 37, "at": 1748403607.1807537}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_memory_2"]}, "version": 38, "at": 1748403607.1808176}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_memory_3"], "min": 0.0, "max": 12.0, "unit": "GB"}, "version": 39, "at": 1748403607.1809444}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_memory_3"]}, "version": 40, "at": 1748403607.1810114}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_memory_4"], "min": 0.0, "max": 12.0, "unit": "GB"}, "version": 41, "at": 1748403607.1811383}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_memory_4"]}, "version": 42, "at": 1748403607.1812131}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_memory_5"], "min": 0.0, "max": 12.0, "unit": "GB"}, "version": 43, "at": 1748403607.181357}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_memory_5"]}, "version": 44, "at": 1748403607.181424}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_memory_6"], "min": 0.0, "max": 12.0, "unit": "GB"}, "version": 45, "at": 1748403607.181579}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_memory_6"]}, "version": 46, "at": 1748403607.1816356}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_memory_7"], "min": 0.0, "max": 12.0, "unit": "GB"}, "version": 47, "at": 1748403607.1817403}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_memory_7"]}, "version": 48, "at": 1748403607.1817977}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_power_0"], "min": 0.0, "max": 250, "unit": "W"}, "version": 49, "at": 1748403607.1819067}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_power_0"]}, "version": 50, "at": 1748403607.181966}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_power_1"], "min": 0.0, "max": 250, "unit": "W"}, "version": 51, "at": 1748403607.182068}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_power_1"]}, "version": 52, "at": 1748403607.18212}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_power_2"], "min": 0.0, "max": 250, "unit": "W"}, "version": 53, "at": 1748403607.1822329}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_power_2"]}, "version": 54, "at": 1748403607.182311}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_power_3"], "min": 0.0, "max": 250, "unit": "W"}, "version": 55, "at": 1748403607.1824229}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_power_3"]}, "version": 56, "at": 1748403607.1824749}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_power_4"], "min": 0.0, "max": 250, "unit": "W"}, "version": 57, "at": 1748403607.1825778}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_power_4"]}, "version": 58, "at": 1748403607.18263}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_power_5"], "min": 0.0, "max": 250, "unit": "W"}, "version": 59, "at": 1748403607.1827784}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_power_5"]}, "version": 60, "at": 1748403607.1828372}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_power_6"], "min": 0.0, "max": 250, "unit": "W"}, "version": 61, "at": 1748403607.1829584}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_power_6"]}, "version": 62, "at": 1748403607.1830406}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "9da410d5", "gpu_power_7"], "min": 0.0, "max": 250, "unit": "W"}, "version": 63, "at": 1748403607.1831858}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "9da410d5", "gpu_power_7"]}, "version": 64, "at": 1748403607.1832404}
+{"obj": {"type": "AssignString", "path": ["config", "dataset_type"], "value": "dvs_gesture"}, "version": 65, "at": 1748403607.1841214}
+{"obj": {"type": "AssignInt", "path": ["config", "model", "embed_dim"], "value": 256}, "version": 66, "at": 1748403607.1843743}
+{"obj": {"type": "AssignInt", "path": ["config", "model", "input_size"], "value": 128}, "version": 67, "at": 1748403607.1846256}
+{"obj": {"type": "AssignInt", "path": ["config", "model", "num_classes"], "value": 11}, "version": 68, "at": 1748403607.1848812}
+{"obj": {"type": "AssignInt", "path": ["config", "model", "time_steps"], "value": 12}, "version": 69, "at": 1748403607.1854112}
+{"obj": {"type": "AssignInt", "path": ["config", "model", "num_hierarchical_levels"], "value": 3}, "version": 70, "at": 1748403607.186815}
+{"obj": {"type": "AssignInt", "path": ["config", "training", "epochs"], "value": 250}, "version": 71, "at": 1748403607.1871338}
+{"obj": {"type": "AssignInt", "path": ["config", "training", "batch_size"], "value": 32}, "version": 72, "at": 1748403607.1873226}
+{"obj": {"type": "AssignFloat", "path": ["config", "training", "learning_rate"], "value": 0.0003}, "version": 73, "at": 1748403607.187533}
+{"obj": {"type": "AssignFloat", "path": ["config", "training", "weight_decay"], "value": 0.0001}, "version": 74, "at": 1748403607.187747}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stderr"], "values": [{"value": "[neptune] [warning] /mnt/server7_hard3/jaden/V5_STRAW/train.py:282: NeptuneUnsupportedType: You're attempting to log a type that is not directly supported by Neptune (<class 'list'>).\n        Convert the value to a supported type, such as a string or float, or use stringify_unsupported(obj)\n        for dictionaries or collections that contain unsupported values.\n        For more, see https://docs.neptune.ai/help/value_of_unsupported_type\n", "step": null, "ts": 1748403607.1879718}]}, "version": 75, "at": 1748403607.1880517}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "[INFO] Neptune run initialized: https://app.neptune.ai/tersite1/STRAW/e/STRAW-802", "step": null, "ts": 1748403607.188533}]}, "version": 76, "at": 1748403607.1885996}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403607.1889248}]}, "version": 77, "at": 1748403607.1889684}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "=== get_loaders \uc9c4\uc785 ===", "step": null, "ts": 1748403607.1894364}]}, "version": 78, "at": 1748403607.1894755}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403607.1903532}]}, "version": 79, "at": 1748403607.1903844}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "[INFO] Using dataset: dvs_gesture", "step": null, "ts": 1748403607.19099}]}, "version": 80, "at": 1748403607.1910193}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403607.1912756}]}, "version": 81, "at": 1748403607.1913087}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "=== DataLoader \uc0dd\uc131 ===", "step": null, "ts": 1748403607.1961453}]}, "version": 82, "at": 1748403607.1961884}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403607.1966584}]}, "version": 83, "at": 1748403607.1967008}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "memory"], "values": [{"value": 6.372402191162109, "step": null, "ts": 1748403607.183483}]}, "version": 84, "at": 1748403607.2638578}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_0"], "values": [{"value": 0.11151123046875, "step": null, "ts": 1748403607.183483}]}, "version": 85, "at": 1748403607.2645185}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_1"], "values": [{"value": 0.36151123046875, "step": null, "ts": 1748403607.183483}]}, "version": 86, "at": 1748403607.2648492}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_2"], "values": [{"value": 0.36151123046875, "step": null, "ts": 1748403607.183483}]}, "version": 87, "at": 1748403607.2663941}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_3"], "values": [{"value": 0.36151123046875, "step": null, "ts": 1748403607.183483}]}, "version": 88, "at": 1748403607.2677162}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_4"], "values": [{"value": 0.36151123046875, "step": null, "ts": 1748403607.183483}]}, "version": 89, "at": 1748403607.2692153}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_5"], "values": [{"value": 0.36151123046875, "step": null, "ts": 1748403607.183483}]}, "version": 90, "at": 1748403607.3178766}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_6"], "values": [{"value": 0.36151123046875, "step": null, "ts": 1748403607.183483}]}, "version": 91, "at": 1748403607.3380735}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_7"], "values": [{"value": 0.36151123046875, "step": null, "ts": 1748403607.183483}]}, "version": 92, "at": 1748403607.3518898}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_0"], "values": [{"value": 8.507, "step": null, "ts": 1748403607.183483}]}, "version": 93, "at": 1748403607.3524115}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_1"], "values": [{"value": 59.463, "step": null, "ts": 1748403607.183483}]}, "version": 94, "at": 1748403607.3528664}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_2"], "values": [{"value": 58.182, "step": null, "ts": 1748403607.183483}]}, "version": 95, "at": 1748403607.3534615}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_3"], "values": [{"value": 58.046, "step": null, "ts": 1748403607.183483}]}, "version": 96, "at": 1748403607.3537283}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_4"], "values": [{"value": 60.775, "step": null, "ts": 1748403607.183483}]}, "version": 97, "at": 1748403607.3539634}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_5"], "values": [{"value": 58.477, "step": null, "ts": 1748403607.183483}]}, "version": 98, "at": 1748403607.3541706}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_6"], "values": [{"value": 58.764, "step": null, "ts": 1748403607.183483}]}, "version": 99, "at": 1748403607.354386}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_7"], "values": [{"value": 58.566, "step": null, "ts": 1748403607.183483}]}, "version": 100, "at": 1748403607.3545933}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "Model Architecture Information", "step": null, "ts": 1748403608.1534224}]}, "version": 101, "at": 1748403608.153513}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.154508}]}, "version": 102, "at": 1748403608.1545544}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "==================================================", "step": null, "ts": 1748403608.1549237}]}, "version": 103, "at": 1748403608.154964}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.155298}]}, "version": 104, "at": 1748403608.1553364}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "[Warning] thop not available, using rough GFLOP estimation", "step": null, "ts": 1748403608.1563466}]}, "version": 105, "at": 1748403608.1563947}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1567082}]}, "version": 106, "at": 1748403608.1567447}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\ud83d\udcca Parameters:", "step": null, "ts": 1748403608.1577296}]}, "version": 107, "at": 1748403608.1577692}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1585176}]}, "version": 108, "at": 1748403608.158555}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 Total Parameters: 25,034,892", "step": null, "ts": 1748403608.1607614}]}, "version": 109, "at": 1748403608.1608114}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.161117}]}, "version": 110, "at": 1748403608.161154}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 Trainable Parameters: 25,034,892", "step": null, "ts": 1748403608.1613445}]}, "version": 111, "at": 1748403608.1613796}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.161614}]}, "version": 112, "at": 1748403608.1616585}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 Non-trainable Parameters: 0", "step": null, "ts": 1748403608.1618302}]}, "version": 113, "at": 1748403608.1618788}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1620357}]}, "version": 114, "at": 1748403608.1620615}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 Model Size (MB): 95.50", "step": null, "ts": 1748403608.1622047}]}, "version": 115, "at": 1748403608.1622298}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1623783}]}, "version": 116, "at": 1748403608.1624057}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n\u26a1 Computational Complexity:", "step": null, "ts": 1748403608.1625464}]}, "version": 117, "at": 1748403608.162571}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1626997}]}, "version": 118, "at": 1748403608.162724}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 GFLOPs: 0.05", "step": null, "ts": 1748403608.1628478}]}, "version": 119, "at": 1748403608.1628716}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1629949}]}, "version": 120, "at": 1748403608.1630187}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 Input Size: (1, 3, 128, 128)", "step": null, "ts": 1748403608.163151}]}, "version": 121, "at": 1748403608.1631753}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1632977}]}, "version": 122, "at": 1748403608.1633224}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n\ud83c\udfd7\ufe0f  Architecture Configuration:", "step": null, "ts": 1748403608.1634443}]}, "version": 123, "at": 1748403608.1634688}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.163593}]}, "version": 124, "at": 1748403608.1636174}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 Embedding Dimension: 256", "step": null, "ts": 1748403608.1637383}]}, "version": 125, "at": 1748403608.1637626}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.163885}]}, "version": 126, "at": 1748403608.1639092}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 Time Steps: 12", "step": null, "ts": 1748403608.1640306}]}, "version": 127, "at": 1748403608.1640546}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1641765}]}, "version": 128, "at": 1748403608.1642005}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 Patch Scales: [4, 8, 16]", "step": null, "ts": 1748403608.1643226}]}, "version": 129, "at": 1748403608.1643467}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1644707}]}, "version": 130, "at": 1748403608.1644945}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 Hierarchical Levels: 3", "step": null, "ts": 1748403608.1646163}]}, "version": 131, "at": 1748403608.1646404}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.164763}]}, "version": 132, "at": 1748403608.1647873}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 Number of Classes: 11", "step": null, "ts": 1748403608.1649096}]}, "version": 133, "at": 1748403608.164934}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1650589}]}, "version": 134, "at": 1748403608.1650832}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n\ud83e\udde0 STRAW Pipeline Stages:", "step": null, "ts": 1748403608.1652052}]}, "version": 135, "at": 1748403608.1652293}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1653519}]}, "version": 136, "at": 1748403608.1653755}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 1. Global Spike Encoding (SENC)", "step": null, "ts": 1748403608.1654975}]}, "version": 137, "at": 1748403608.1655216}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1656919}]}, "version": 138, "at": 1748403608.1657164}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 2. Multi-Scale Processing (MSP)", "step": null, "ts": 1748403608.1658552}]}, "version": 139, "at": 1748403608.1658926}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1660345}]}, "version": 140, "at": 1748403608.1660588}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 3. Spatial Ball Query", "step": null, "ts": 1748403608.1661992}]}, "version": 141, "at": 1748403608.1662235}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1663475}]}, "version": 142, "at": 1748403608.166372}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 4. Lateral Inhibition (LI)", "step": null, "ts": 1748403608.1665342}]}, "version": 143, "at": 1748403608.1665583}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1666896}]}, "version": 144, "at": 1748403608.1667132}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 5. Hierarchical Abstraction (HA)", "step": null, "ts": 1748403608.1668391}]}, "version": 145, "at": 1748403608.166863}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1669853}]}, "version": 146, "at": 1748403608.1670098}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 6. Feature Propagation (FP)", "step": null, "ts": 1748403608.1671572}]}, "version": 147, "at": 1748403608.1671815}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1673036}]}, "version": 148, "at": 1748403608.1673276}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 7. Global-Local Fusion (GLF)", "step": null, "ts": 1748403608.167511}]}, "version": 149, "at": 1748403608.1675365}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1676624}]}, "version": 150, "at": 1748403608.1676972}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "   \u2022 8. Spike Classification (SC)", "step": null, "ts": 1748403608.167829}]}, "version": 151, "at": 1748403608.1678536}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1679761}]}, "version": 152, "at": 1748403608.168001}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "==================================================", "step": null, "ts": 1748403608.1681225}]}, "version": 153, "at": 1748403608.1681468}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.1682937}]}, "version": 154, "at": 1748403608.1683178}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "[Warning] thop not available, using rough GFLOP estimation", "step": null, "ts": 1748403608.6179807}]}, "version": 155, "at": 1748403608.6180723}
+{"obj": {"type": "AssignInt", "path": ["model", "total_parameters"], "value": 25034892}, "version": 156, "at": 1748403608.6193075}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.6195323}]}, "version": 157, "at": 1748403608.619582}
+{"obj": {"type": "AssignInt", "path": ["model", "trainable_parameters"], "value": 25034892}, "version": 158, "at": 1748403608.6198218}
+{"obj": {"type": "AssignFloat", "path": ["model", "gflops"], "value": 0.050069784}, "version": 159, "at": 1748403608.6200392}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "[INFO] Computing statistical class weights using method: balanced", "step": null, "ts": 1748403608.620275}]}, "version": 160, "at": 1748403608.6203165}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.6207583}]}, "version": 161, "at": 1748403608.620797}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "[INFO] Sampling 10 batches for class distribution...", "step": null, "ts": 1748403608.621118}]}, "version": 162, "at": 1748403608.6211524}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "9da410d5", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1748403608.6215699}]}, "version": 163, "at": 1748403608.621608}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "cpu"], "values": [{"value": 24.2, "step": null, "ts": 1748403608.897438}]}, "version": 164, "at": 1748403608.9190028}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "memory"], "values": [{"value": 8.460456848144531, "step": null, "ts": 1748403608.897438}]}, "version": 165, "at": 1748403608.9194236}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_1"], "values": [{"value": 97.0, "step": null, "ts": 1748403608.897438}]}, "version": 166, "at": 1748403608.92058}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_2"], "values": [{"value": 100.0, "step": null, "ts": 1748403608.897438}]}, "version": 167, "at": 1748403608.9208276}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_3"], "values": [{"value": 95.0, "step": null, "ts": 1748403608.897438}]}, "version": 168, "at": 1748403608.9210415}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_4"], "values": [{"value": 100.0, "step": null, "ts": 1748403608.897438}]}, "version": 169, "at": 1748403608.9212592}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_5"], "values": [{"value": 100.0, "step": null, "ts": 1748403608.897438}]}, "version": 170, "at": 1748403608.921464}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_6"], "values": [{"value": 100.0, "step": null, "ts": 1748403608.897438}]}, "version": 171, "at": 1748403608.9219425}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_7"], "values": [{"value": 100.0, "step": null, "ts": 1748403608.897438}]}, "version": 172, "at": 1748403608.9222715}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_0"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403608.897438}]}, "version": 173, "at": 1748403608.9224858}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_1"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403608.897438}]}, "version": 174, "at": 1748403608.9226909}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_2"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403608.897438}]}, "version": 175, "at": 1748403608.922892}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_3"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403608.897438}]}, "version": 176, "at": 1748403608.9230928}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_4"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403608.897438}]}, "version": 177, "at": 1748403608.9232903}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_5"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403608.897438}]}, "version": 178, "at": 1748403608.9234958}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_6"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403608.897438}]}, "version": 179, "at": 1748403608.9236934}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_7"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403608.897438}]}, "version": 180, "at": 1748403608.9238877}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_0"], "values": [{"value": 58.473, "step": null, "ts": 1748403608.897438}]}, "version": 181, "at": 1748403608.9240842}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_1"], "values": [{"value": 62.997, "step": null, "ts": 1748403608.897438}]}, "version": 182, "at": 1748403608.924278}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_2"], "values": [{"value": 67.509, "step": null, "ts": 1748403608.897438}]}, "version": 183, "at": 1748403608.9244704}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_3"], "values": [{"value": 61.958, "step": null, "ts": 1748403608.897438}]}, "version": 184, "at": 1748403608.9246705}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_4"], "values": [{"value": 70.238, "step": null, "ts": 1748403608.897438}]}, "version": 185, "at": 1748403608.9248636}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_5"], "values": [{"value": 62.515, "step": null, "ts": 1748403608.897438}]}, "version": 186, "at": 1748403608.9250562}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_6"], "values": [{"value": 67.69, "step": null, "ts": 1748403608.897438}]}, "version": 187, "at": 1748403608.9252474}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_7"], "values": [{"value": 67.033, "step": null, "ts": 1748403608.897438}]}, "version": 188, "at": 1748403608.9254367}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "cpu"], "values": [{"value": 74.6, "step": null, "ts": 1748403609.239402}]}, "version": 189, "at": 1748403609.2758741}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "memory"], "values": [{"value": 8.567066192626953, "step": null, "ts": 1748403609.239402}]}, "version": 190, "at": 1748403609.2762709}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_1"], "values": [{"value": 100.0, "step": null, "ts": 1748403609.239402}]}, "version": 191, "at": 1748403609.2765012}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_2"], "values": [{"value": 100.0, "step": null, "ts": 1748403609.239402}]}, "version": 192, "at": 1748403609.2767026}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_3"], "values": [{"value": 100.0, "step": null, "ts": 1748403609.239402}]}, "version": 193, "at": 1748403609.2769122}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_4"], "values": [{"value": 100.0, "step": null, "ts": 1748403609.239402}]}, "version": 194, "at": 1748403609.277105}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_5"], "values": [{"value": 100.0, "step": null, "ts": 1748403609.239402}]}, "version": 195, "at": 1748403609.2776465}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_6"], "values": [{"value": 100.0, "step": null, "ts": 1748403609.239402}]}, "version": 196, "at": 1748403609.2779098}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_7"], "values": [{"value": 100.0, "step": null, "ts": 1748403609.239402}]}, "version": 197, "at": 1748403609.2782314}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_0"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403609.239402}]}, "version": 198, "at": 1748403609.2784312}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_1"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403609.239402}]}, "version": 199, "at": 1748403609.2786264}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_2"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403609.239402}]}, "version": 200, "at": 1748403609.2788184}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_3"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403609.239402}]}, "version": 201, "at": 1748403609.2790072}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_4"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403609.239402}]}, "version": 202, "at": 1748403609.2791934}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_5"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403609.239402}]}, "version": 203, "at": 1748403609.2793777}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_6"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403609.239402}]}, "version": 204, "at": 1748403609.2795632}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_7"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403609.239402}]}, "version": 205, "at": 1748403609.279746}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_0"], "values": [{"value": 58.566, "step": null, "ts": 1748403609.239402}]}, "version": 206, "at": 1748403609.279932}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_1"], "values": [{"value": 76.68, "step": null, "ts": 1748403609.239402}]}, "version": 207, "at": 1748403609.2801163}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_2"], "values": [{"value": 74.672, "step": null, "ts": 1748403609.239402}]}, "version": 208, "at": 1748403609.280298}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_3"], "values": [{"value": 75.361, "step": null, "ts": 1748403609.239402}]}, "version": 209, "at": 1748403609.2804792}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_4"], "values": [{"value": 78.504, "step": null, "ts": 1748403609.239402}]}, "version": 210, "at": 1748403609.2806616}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_5"], "values": [{"value": 74.838, "step": null, "ts": 1748403609.239402}]}, "version": 211, "at": 1748403609.2808423}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_6"], "values": [{"value": 76.347, "step": null, "ts": 1748403609.239402}]}, "version": 212, "at": 1748403609.2810245}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_7"], "values": [{"value": 75.072, "step": null, "ts": 1748403609.239402}]}, "version": 213, "at": 1748403609.281212}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "cpu"], "values": [{"value": 74.0, "step": null, "ts": 1748403609.6329868}]}, "version": 214, "at": 1748403609.6702912}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "memory"], "values": [{"value": 8.6383056640625, "step": null, "ts": 1748403609.6329868}]}, "version": 215, "at": 1748403609.6706417}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_1"], "values": [{"value": 100.0, "step": null, "ts": 1748403609.6329868}]}, "version": 216, "at": 1748403609.6708624}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_2"], "values": [{"value": 100.0, "step": null, "ts": 1748403609.6329868}]}, "version": 217, "at": 1748403609.6710658}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_3"], "values": [{"value": 100.0, "step": null, "ts": 1748403609.6329868}]}, "version": 218, "at": 1748403609.671257}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_4"], "values": [{"value": 100.0, "step": null, "ts": 1748403609.6329868}]}, "version": 219, "at": 1748403609.6714444}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_5"], "values": [{"value": 100.0, "step": null, "ts": 1748403609.6329868}]}, "version": 220, "at": 1748403609.6716294}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_6"], "values": [{"value": 100.0, "step": null, "ts": 1748403609.6329868}]}, "version": 221, "at": 1748403609.6718123}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_7"], "values": [{"value": 100.0, "step": null, "ts": 1748403609.6329868}]}, "version": 222, "at": 1748403609.6719959}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_0"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403609.6329868}]}, "version": 223, "at": 1748403609.672181}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_1"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403609.6329868}]}, "version": 224, "at": 1748403609.6723747}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_2"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403609.6329868}]}, "version": 225, "at": 1748403609.672571}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_3"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403609.6329868}]}, "version": 226, "at": 1748403609.6727533}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_4"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403609.6329868}]}, "version": 227, "at": 1748403609.6729367}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_5"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403609.6329868}]}, "version": 228, "at": 1748403609.6731184}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_6"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403609.6329868}]}, "version": 229, "at": 1748403609.6732986}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_7"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403609.6329868}]}, "version": 230, "at": 1748403609.6734793}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_0"], "values": [{"value": 58.759, "step": null, "ts": 1748403609.6329868}]}, "version": 231, "at": 1748403609.6736717}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_1"], "values": [{"value": 76.963, "step": null, "ts": 1748403609.6329868}]}, "version": 232, "at": 1748403609.6738532}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_2"], "values": [{"value": 75.066, "step": null, "ts": 1748403609.6329868}]}, "version": 233, "at": 1748403609.674032}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_3"], "values": [{"value": 75.33, "step": null, "ts": 1748403609.6329868}]}, "version": 234, "at": 1748403609.6742127}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_4"], "values": [{"value": 78.768, "step": null, "ts": 1748403609.6329868}]}, "version": 235, "at": 1748403609.67439}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_5"], "values": [{"value": 75.023, "step": null, "ts": 1748403609.6329868}]}, "version": 236, "at": 1748403609.674567}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_6"], "values": [{"value": 76.445, "step": null, "ts": 1748403609.6329868}]}, "version": 237, "at": 1748403609.6747437}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_7"], "values": [{"value": 75.3, "step": null, "ts": 1748403609.6329868}]}, "version": 238, "at": 1748403609.67492}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "cpu"], "values": [{"value": 75.4, "step": null, "ts": 1748403610.0244203}]}, "version": 239, "at": 1748403610.057846}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "memory"], "values": [{"value": 8.672245025634766, "step": null, "ts": 1748403610.0244203}]}, "version": 240, "at": 1748403610.0584927}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_1"], "values": [{"value": 100.0, "step": null, "ts": 1748403610.0244203}]}, "version": 241, "at": 1748403610.0588198}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_2"], "values": [{"value": 100.0, "step": null, "ts": 1748403610.0244203}]}, "version": 242, "at": 1748403610.0590796}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_3"], "values": [{"value": 100.0, "step": null, "ts": 1748403610.0244203}]}, "version": 243, "at": 1748403610.0593247}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_4"], "values": [{"value": 100.0, "step": null, "ts": 1748403610.0244203}]}, "version": 244, "at": 1748403610.0595622}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_5"], "values": [{"value": 100.0, "step": null, "ts": 1748403610.0244203}]}, "version": 245, "at": 1748403610.0597966}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_6"], "values": [{"value": 100.0, "step": null, "ts": 1748403610.0244203}]}, "version": 246, "at": 1748403610.0600247}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_7"], "values": [{"value": 100.0, "step": null, "ts": 1748403610.0244203}]}, "version": 247, "at": 1748403610.0602567}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_0"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403610.0244203}]}, "version": 248, "at": 1748403610.060467}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_1"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403610.0244203}]}, "version": 249, "at": 1748403610.0607328}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_2"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403610.0244203}]}, "version": 250, "at": 1748403610.060985}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_3"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403610.0244203}]}, "version": 251, "at": 1748403610.061224}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_4"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403610.0244203}]}, "version": 252, "at": 1748403610.0614777}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_5"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403610.0244203}]}, "version": 253, "at": 1748403610.0616925}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_6"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403610.0244203}]}, "version": 254, "at": 1748403610.0618215}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_7"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403610.0244203}]}, "version": 255, "at": 1748403610.0619452}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_0"], "values": [{"value": 58.66, "step": null, "ts": 1748403610.0244203}]}, "version": 256, "at": 1748403610.0620732}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_1"], "values": [{"value": 77.172, "step": null, "ts": 1748403610.0244203}]}, "version": 257, "at": 1748403610.0621943}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_2"], "values": [{"value": 75.066, "step": null, "ts": 1748403610.0244203}]}, "version": 258, "at": 1748403610.062314}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_3"], "values": [{"value": 75.46, "step": null, "ts": 1748403610.0244203}]}, "version": 259, "at": 1748403610.0624416}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_4"], "values": [{"value": 78.965, "step": null, "ts": 1748403610.0244203}]}, "version": 260, "at": 1748403610.0625644}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_5"], "values": [{"value": 75.035, "step": null, "ts": 1748403610.0244203}]}, "version": 261, "at": 1748403610.062689}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_6"], "values": [{"value": 76.642, "step": null, "ts": 1748403610.0244203}]}, "version": 262, "at": 1748403610.0628014}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_7"], "values": [{"value": 75.312, "step": null, "ts": 1748403610.0244203}]}, "version": 263, "at": 1748403610.0629177}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "cpu"], "values": [{"value": 82.3, "step": null, "ts": 1748403620.0631437}]}, "version": 264, "at": 1748403620.081719}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "memory"], "values": [{"value": 10.016643524169922, "step": null, "ts": 1748403620.0631437}]}, "version": 265, "at": 1748403620.0820584}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_1"], "values": [{"value": 100.0, "step": null, "ts": 1748403620.0631437}]}, "version": 266, "at": 1748403620.0822587}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_2"], "values": [{"value": 100.0, "step": null, "ts": 1748403620.0631437}]}, "version": 267, "at": 1748403620.082447}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_3"], "values": [{"value": 100.0, "step": null, "ts": 1748403620.0631437}]}, "version": 268, "at": 1748403620.0826287}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_4"], "values": [{"value": 100.0, "step": null, "ts": 1748403620.0631437}]}, "version": 269, "at": 1748403620.0828066}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_5"], "values": [{"value": 100.0, "step": null, "ts": 1748403620.0631437}]}, "version": 270, "at": 1748403620.0829833}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_6"], "values": [{"value": 100.0, "step": null, "ts": 1748403620.0631437}]}, "version": 271, "at": 1748403620.0831592}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_7"], "values": [{"value": 100.0, "step": null, "ts": 1748403620.0631437}]}, "version": 272, "at": 1748403620.0833335}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_0"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403620.0631437}]}, "version": 273, "at": 1748403620.0835109}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_1"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403620.0631437}]}, "version": 274, "at": 1748403620.0836904}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_2"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403620.0631437}]}, "version": 275, "at": 1748403620.0838666}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_3"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403620.0631437}]}, "version": 276, "at": 1748403620.084041}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_4"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403620.0631437}]}, "version": 277, "at": 1748403620.0842159}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_5"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403620.0631437}]}, "version": 278, "at": 1748403620.0843883}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_6"], "values": [{"value": 0.66033935546875, "step": null, "ts": 1748403620.0631437}]}, "version": 279, "at": 1748403620.084561}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_memory_7"], "values": [{"value": 0.63690185546875, "step": null, "ts": 1748403620.0631437}]}, "version": 280, "at": 1748403620.0847332}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_0"], "values": [{"value": 59.256, "step": null, "ts": 1748403620.0631437}]}, "version": 281, "at": 1748403620.0849075}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_1"], "values": [{"value": 80.122, "step": null, "ts": 1748403620.0631437}]}, "version": 282, "at": 1748403620.0850809}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_2"], "values": [{"value": 74.771, "step": null, "ts": 1748403620.0631437}]}, "version": 283, "at": 1748403620.0852513}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_3"], "values": [{"value": 76.421, "step": null, "ts": 1748403620.0631437}]}, "version": 284, "at": 1748403620.0854216}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_4"], "values": [{"value": 81.331, "step": null, "ts": 1748403620.0631437}]}, "version": 285, "at": 1748403620.0855987}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_5"], "values": [{"value": 74.838, "step": null, "ts": 1748403620.0631437}]}, "version": 286, "at": 1748403620.0857718}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_6"], "values": [{"value": 77.824, "step": null, "ts": 1748403620.0631437}]}, "version": 287, "at": 1748403620.0859404}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "9da410d5", "gpu_power_7"], "values": [{"value": 76.581, "step": null, "ts": 1748403620.0631437}]}, "version": 288, "at": 1748403620.0861096}

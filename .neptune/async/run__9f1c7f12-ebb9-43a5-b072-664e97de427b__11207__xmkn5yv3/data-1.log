@@ -1,0 +1,309 @@
+{"obj": {"type": "AssignString", "path": ["sys", "name"], "value": "straw_simplified"}, "version": 1, "at": 1749447398.896851}
+{"obj": {"type": "AssignString", "path": ["sys", "description"], "value": ""}, "version": 2, "at": 1749447398.8972492}
+{"obj": {"type": "AssignString", "path": ["monitoring", "cbc95b27", "hostname"], "value": "server7"}, "version": 3, "at": 1749447398.8974607}
+{"obj": {"type": "AssignString", "path": ["sys", "hostname"], "value": "server7"}, "version": 4, "at": 1749447398.8975756}
+{"obj": {"type": "AssignString", "path": ["monitoring", "cbc95b27", "pid"], "value": "11207"}, "version": 5, "at": 1749447398.8976986}
+{"obj": {"type": "AssignString", "path": ["monitoring", "cbc95b27", "tid"], "value": "139891323503104"}, "version": 6, "at": 1749447398.8978024}
+{"obj": {"type": "AddStrings", "path": ["sys", "tags"], "values": ["STRAW", "Simplified"]}, "version": 7, "at": 1749447398.8979077}
+{"obj": {"type": "AssignBool", "path": ["sys", "failed"], "value": false}, "version": 8, "at": 1749447398.8979938}
+{"obj": {"type": "ClearStringLog", "path": ["monitoring", "cbc95b27", "stdout"]}, "version": 9, "at": 1749447398.898114}
+{"obj": {"type": "ClearStringLog", "path": ["monitoring", "cbc95b27", "stderr"]}, "version": 10, "at": 1749447398.898208}
+{"obj": {"type": "AssignString", "path": ["source_code", "entrypoint"], "value": "train.py"}, "version": 11, "at": 1749447398.8986173}
+{"obj": {"type": "UploadFileSet", "path": ["source_code", "files"], "file_globs": ["/mnt/server7_hard3/jaden/V5_STRAW/train.py"], "reset": "False"}, "version": 12, "at": 1749447398.8987334}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "cpu"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 13, "at": 1749447398.914044}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "cpu"]}, "version": 14, "at": 1749447398.9141552}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "memory"], "min": 0.0, "max": 62.77330780029297, "unit": "GB"}, "version": 15, "at": 1749447398.9143229}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "memory"]}, "version": 16, "at": 1749447398.9143999}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_0"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 17, "at": 1749447398.9145432}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_0"]}, "version": 18, "at": 1749447398.9146206}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_1"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 19, "at": 1749447398.9147582}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_1"]}, "version": 20, "at": 1749447398.9148238}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_2"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 21, "at": 1749447398.9149542}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_2"]}, "version": 22, "at": 1749447398.9150188}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_3"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 23, "at": 1749447398.9151518}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_3"]}, "version": 24, "at": 1749447398.915218}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_4"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 25, "at": 1749447398.915347}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_4"]}, "version": 26, "at": 1749447398.9154108}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_5"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 27, "at": 1749447398.915537}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_5"]}, "version": 28, "at": 1749447398.915607}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_6"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 29, "at": 1749447398.915735}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_6"]}, "version": 30, "at": 1749447398.9157984}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_7"], "min": 0.0, "max": 100.0, "unit": "%"}, "version": 31, "at": 1749447398.9159245}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_7"]}, "version": 32, "at": 1749447398.9159877}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_memory_0"], "min": 0.0, "max": 12.0, "unit": "GB"}, "version": 33, "at": 1749447398.9161162}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_memory_0"]}, "version": 34, "at": 1749447398.916181}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_memory_1"], "min": 0.0, "max": 12.0, "unit": "GB"}, "version": 35, "at": 1749447398.9163089}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_memory_1"]}, "version": 36, "at": 1749447398.9163709}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_memory_2"], "min": 0.0, "max": 12.0, "unit": "GB"}, "version": 37, "at": 1749447398.916496}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_memory_2"]}, "version": 38, "at": 1749447398.9165585}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_memory_3"], "min": 0.0, "max": 12.0, "unit": "GB"}, "version": 39, "at": 1749447398.9166849}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_memory_3"]}, "version": 40, "at": 1749447398.9167483}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_memory_4"], "min": 0.0, "max": 12.0, "unit": "GB"}, "version": 41, "at": 1749447398.9168732}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_memory_4"]}, "version": 42, "at": 1749447398.9169357}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_memory_5"], "min": 0.0, "max": 12.0, "unit": "GB"}, "version": 43, "at": 1749447398.9170604}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_memory_5"]}, "version": 44, "at": 1749447398.917124}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_memory_6"], "min": 0.0, "max": 12.0, "unit": "GB"}, "version": 45, "at": 1749447398.9172518}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_memory_6"]}, "version": 46, "at": 1749447398.917345}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_memory_7"], "min": 0.0, "max": 12.0, "unit": "GB"}, "version": 47, "at": 1749447398.9174762}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_memory_7"]}, "version": 48, "at": 1749447398.91754}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_power_0"], "min": 0.0, "max": 250, "unit": "W"}, "version": 49, "at": 1749447398.917675}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_power_0"]}, "version": 50, "at": 1749447398.9179862}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_power_1"], "min": 0.0, "max": 250, "unit": "W"}, "version": 51, "at": 1749447398.9181752}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_power_1"]}, "version": 52, "at": 1749447398.918248}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_power_2"], "min": 0.0, "max": 250, "unit": "W"}, "version": 53, "at": 1749447398.918379}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_power_2"]}, "version": 54, "at": 1749447398.918443}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_power_3"], "min": 0.0, "max": 250, "unit": "W"}, "version": 55, "at": 1749447398.9185698}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_power_3"]}, "version": 56, "at": 1749447398.9186332}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_power_4"], "min": 0.0, "max": 250, "unit": "W"}, "version": 57, "at": 1749447398.9187596}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_power_4"]}, "version": 58, "at": 1749447398.918822}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_power_5"], "min": 0.0, "max": 250, "unit": "W"}, "version": 59, "at": 1749447398.9189482}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_power_5"]}, "version": 60, "at": 1749447398.9190109}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_power_6"], "min": 0.0, "max": 250, "unit": "W"}, "version": 61, "at": 1749447398.9191375}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_power_6"]}, "version": 62, "at": 1749447398.9191997}
+{"obj": {"type": "ConfigFloatSeries", "path": ["monitoring", "cbc95b27", "gpu_power_7"], "min": 0.0, "max": 250, "unit": "W"}, "version": 63, "at": 1749447398.9193256}
+{"obj": {"type": "ClearFloatLog", "path": ["monitoring", "cbc95b27", "gpu_power_7"]}, "version": 64, "at": 1749447398.919394}
+{"obj": {"type": "AssignString", "path": ["config", "model", "pipeline"], "value": "SENC \u2192 MSP \u2192 LI \u2192 SC"}, "version": 65, "at": 1749447398.9203582}
+{"obj": {"type": "AssignInt", "path": ["config", "model", "embed_dim"], "value": 384}, "version": 66, "at": 1749447398.9205596}
+{"obj": {"type": "AssignInt", "path": ["config", "model", "num_classes"], "value": 11}, "version": 67, "at": 1749447398.920775}
+{"obj": {"type": "AssignInt", "path": ["config", "training", "epochs"], "value": 200}, "version": 68, "at": 1749447398.9209123}
+{"obj": {"type": "AssignInt", "path": ["config", "training", "batch_size"], "value": 8}, "version": 69, "at": 1749447398.9211202}
+{"obj": {"type": "AssignFloat", "path": ["config", "training", "lr"], "value": 0.01}, "version": 70, "at": 1749447398.9215226}
+{"obj": {"type": "AssignString", "path": ["config", "snn", "encoding_mode"], "value": "rate"}, "version": 71, "at": 1749447398.9217947}
+{"obj": {"type": "AssignFloat", "path": ["config", "snn", "competition_strength"], "value": 1.0}, "version": 72, "at": 1749447398.9219005}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[INFO] \u2705 Neptune initialized successfully", "step": null, "ts": 1749447398.9221938}]}, "version": 73, "at": 1749447398.922275}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447398.9231558}]}, "version": 74, "at": 1749447398.9232042}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "=== Loading DVS Gesture Dataset ===", "step": null, "ts": 1749447398.9235623}]}, "version": 75, "at": 1749447398.9236047}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447398.9240637}]}, "version": 76, "at": 1749447398.9241035}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[INFO] Data path: /mnt/server7_hard3/jaden/V5_STRAW/DvsGesture/events_np", "step": null, "ts": 1749447398.924563}]}, "version": 77, "at": 1749447398.9246025}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447398.9251285}]}, "version": 78, "at": 1749447398.9251666}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[INFO] Encoding mode: rate", "step": null, "ts": 1749447398.9255166}]}, "version": 79, "at": 1749447398.9255545}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447398.925927}]}, "version": 80, "at": 1749447398.9259624}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[INFO] Time steps: 16", "step": null, "ts": 1749447398.9263272}]}, "version": 81, "at": 1749447398.9263625}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447398.9267554}]}, "version": 82, "at": 1749447398.9267912}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[INFO] Input size: 128", "step": null, "ts": 1749447398.9271479}]}, "version": 83, "at": 1749447398.9271827}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447398.9275663}]}, "version": 84, "at": 1749447398.927601}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[INFO] Train samples: 1176", "step": null, "ts": 1749447398.9311965}]}, "version": 85, "at": 1749447398.931238}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447398.9320168}]}, "version": 86, "at": 1749447398.9320557}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[INFO] Test samples: 288", "step": null, "ts": 1749447398.9339423}]}, "version": 87, "at": 1749447398.9339833}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447398.9347508}]}, "version": 88, "at": 1749447398.9347932}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[INFO] Creating simplified STRAW model...", "step": null, "ts": 1749447398.9352033}]}, "version": 89, "at": 1749447398.9352355}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447398.9354396}]}, "version": 90, "at": 1749447398.9354684}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW] \ub2e8\uc21c\ud654\ub41c 4\ub2e8\uacc4 \ud30c\uc774\ud504\ub77c\uc778 \ucd08\uae30\ud654:", "step": null, "ts": 1749447398.9358237}]}, "version": 91, "at": 1749447398.9358523}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447398.9362617}]}, "version": 92, "at": 1749447398.9362912}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "  SENC \u2192 MSP \u2192 LI \u2192 SC", "step": null, "ts": 1749447398.9364781}]}, "version": 93, "at": 1749447398.9365063}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447398.9368627}]}, "version": 94, "at": 1749447398.9368904}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "  num_classes=11, embed_dim=384", "step": null, "ts": 1749447398.9371052}]}, "version": 95, "at": 1749447398.9371314}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447398.9372606}]}, "version": 96, "at": 1749447398.937321}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "  time_steps=16, competition_strength=1.0", "step": null, "ts": 1749447398.9374495}]}, "version": 97, "at": 1749447398.9374754}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447398.937811}]}, "version": 98, "at": 1749447398.9378366}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "memory"], "values": [{"value": 6.3192291259765625, "step": null, "ts": 1749447398.9197333}]}, "version": 99, "at": 1749447398.9450524}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_0"], "values": [{"value": 0.11151123046875, "step": null, "ts": 1749447398.9197333}]}, "version": 100, "at": 1749447398.945239}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_1"], "values": [{"value": 0.28143310546875, "step": null, "ts": 1749447398.9197333}]}, "version": 101, "at": 1749447398.9454136}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_2"], "values": [{"value": 0.28143310546875, "step": null, "ts": 1749447398.9197333}]}, "version": 102, "at": 1749447398.94555}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_3"], "values": [{"value": 0.28143310546875, "step": null, "ts": 1749447398.9197333}]}, "version": 103, "at": 1749447398.945711}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_4"], "values": [{"value": 0.28143310546875, "step": null, "ts": 1749447398.9197333}]}, "version": 104, "at": 1749447398.9458377}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_5"], "values": [{"value": 0.28143310546875, "step": null, "ts": 1749447398.9197333}]}, "version": 105, "at": 1749447398.945965}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_6"], "values": [{"value": 0.28143310546875, "step": null, "ts": 1749447398.9197333}]}, "version": 106, "at": 1749447398.9460897}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_7"], "values": [{"value": 0.28143310546875, "step": null, "ts": 1749447398.9197333}]}, "version": 107, "at": 1749447398.9462142}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_0"], "values": [{"value": 79.229, "step": null, "ts": 1749447398.9197333}]}, "version": 108, "at": 1749447398.946339}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_1"], "values": [{"value": 61.824, "step": null, "ts": 1749447398.9197333}]}, "version": 109, "at": 1749447398.9464605}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_2"], "values": [{"value": 59.242, "step": null, "ts": 1749447398.9197333}]}, "version": 110, "at": 1749447398.946581}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_3"], "values": [{"value": 77.604, "step": null, "ts": 1749447398.9197333}]}, "version": 111, "at": 1749447398.9467452}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_4"], "values": [{"value": 62.441, "step": null, "ts": 1749447398.9197333}]}, "version": 112, "at": 1749447398.9468708}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_5"], "values": [{"value": 59.562, "step": null, "ts": 1749447398.9197333}]}, "version": 113, "at": 1749447398.9469934}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_6"], "values": [{"value": 60.129, "step": null, "ts": 1749447398.9197333}]}, "version": 114, "at": 1749447398.9471202}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_7"], "values": [{"value": 78.749, "step": null, "ts": 1749447398.9197333}]}, "version": 115, "at": 1749447398.9472406}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW] \ucd08\uae30\ud654 \uc644\ub8cc - \ucca0\ud559\uc801 \ud575\uc2ec \ubcf4\uc874 \ud655\uc778", "step": null, "ts": 1749447399.2381396}]}, "version": 116, "at": 1749447399.2382486}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447399.2391367}]}, "version": 117, "at": 1749447399.2392027}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[INFO] Model created: base size", "step": null, "ts": 1749447399.2394335}]}, "version": 118, "at": 1749447399.2394755}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447399.239648}]}, "version": 119, "at": 1749447399.2396843}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[INFO] Parameters: 3,680,027", "step": null, "ts": 1749447399.239854}]}, "version": 120, "at": 1749447399.2398884}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447399.2400599}]}, "version": 121, "at": 1749447399.240094}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "============================================================", "step": null, "ts": 1749447399.446698}]}, "version": 122, "at": 1749447399.4467754}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447399.4474137}]}, "version": 123, "at": 1749447399.447457}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "Simplified STRAW Model Information", "step": null, "ts": 1749447399.4485931}]}, "version": 124, "at": 1749447399.4486425}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447399.449331}]}, "version": 125, "at": 1749447399.4493709}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "============================================================", "step": null, "ts": 1749447399.450365}]}, "version": 126, "at": 1749447399.450403}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447399.4510145}]}, "version": 127, "at": 1749447399.451051}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "Pipeline: SENC \u2192 MSP \u2192 LI \u2192 SC (4\ub2e8\uacc4)", "step": null, "ts": 1749447399.451964}]}, "version": 128, "at": 1749447399.4520025}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447399.4528975}]}, "version": 129, "at": 1749447399.4529371}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "Parameters: 3,680,027 total, 3,678,923 trainable", "step": null, "ts": 1749447399.4537165}]}, "version": 130, "at": 1749447399.4537609}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447399.4543972}]}, "version": 131, "at": 1749447399.4544334}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "Model Size: 14.0 MB", "step": null, "ts": 1749447399.456781}]}, "version": 132, "at": 1749447399.4568274}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447399.4570408}]}, "version": 133, "at": 1749447399.457076}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "SNN Features: \u2713 Adaptive Threshold \u2713 Lateral Inhibition \u2713 Timing Attention", "step": null, "ts": 1749447399.4572384}]}, "version": 134, "at": 1749447399.4572976}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447399.457484}]}, "version": 135, "at": 1749447399.4575195}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "============================================================", "step": null, "ts": 1749447399.457727}]}, "version": 136, "at": 1749447399.457765}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447399.4579258}]}, "version": 137, "at": 1749447399.4579573}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stderr"], "values": [{"value": "/mnt/server7_hard3/jaden/V5_STRAW/train.py:662: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.\n  scaler = GradScaler() if getattr(cfg, \"amp\", False) else None\n", "step": null, "ts": 1749447399.9647894}]}, "version": 138, "at": 1749447399.9648666}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n\ud83d\ude80 Starting simplified STRAW training for 200 epochs...", "step": null, "ts": 1749447399.9661381}]}, "version": 139, "at": 1749447399.966191}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447399.9668548}]}, "version": 140, "at": 1749447399.9668944}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "cpu"], "values": [{"value": 17.8, "step": null, "ts": 1749447400.32772}]}, "version": 141, "at": 1749447400.3602057}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "memory"], "values": [{"value": 7.829303741455078, "step": null, "ts": 1749447400.32772}]}, "version": 142, "at": 1749447400.360504}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_0"], "values": [{"value": 0.39471435546875, "step": null, "ts": 1749447400.32772}]}, "version": 143, "at": 1749447400.3607023}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_1"], "values": [{"value": 0.41815185546875, "step": null, "ts": 1749447400.32772}]}, "version": 144, "at": 1749447400.3608866}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_2"], "values": [{"value": 0.41815185546875, "step": null, "ts": 1749447400.32772}]}, "version": 145, "at": 1749447400.3610642}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_3"], "values": [{"value": 0.39471435546875, "step": null, "ts": 1749447400.32772}]}, "version": 146, "at": 1749447400.3612375}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_4"], "values": [{"value": 0.41033935546875, "step": null, "ts": 1749447400.32772}]}, "version": 147, "at": 1749447400.3614466}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_5"], "values": [{"value": 0.43377685546875, "step": null, "ts": 1749447400.32772}]}, "version": 148, "at": 1749447400.3616326}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_6"], "values": [{"value": 0.43377685546875, "step": null, "ts": 1749447400.32772}]}, "version": 149, "at": 1749447400.3618217}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_7"], "values": [{"value": 0.41033935546875, "step": null, "ts": 1749447400.32772}]}, "version": 150, "at": 1749447400.3619907}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_0"], "values": [{"value": 78.822, "step": null, "ts": 1749447400.32772}]}, "version": 151, "at": 1749447400.3621619}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_1"], "values": [{"value": 61.627, "step": null, "ts": 1749447400.32772}]}, "version": 152, "at": 1749447400.3623517}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_2"], "values": [{"value": 59.144, "step": null, "ts": 1749447400.32772}]}, "version": 153, "at": 1749447400.362542}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_3"], "values": [{"value": 77.629, "step": null, "ts": 1749447400.32772}]}, "version": 154, "at": 1749447400.3627098}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_4"], "values": [{"value": 62.441, "step": null, "ts": 1749447400.32772}]}, "version": 155, "at": 1749447400.3628762}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_5"], "values": [{"value": 59.36, "step": null, "ts": 1749447400.32772}]}, "version": 156, "at": 1749447400.363042}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_6"], "values": [{"value": 59.932, "step": null, "ts": 1749447400.32772}]}, "version": 157, "at": 1749447400.3632076}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_7"], "values": [{"value": 78.421, "step": null, "ts": 1749447400.32772}]}, "version": 158, "at": 1749447400.3633718}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stderr"], "values": [{"value": "\rTrain[0]:   0%|                                                           | 0/18 [00:00<?, ?it/s]", "step": null, "ts": 1749447400.7017145}]}, "version": 159, "at": 1749447400.7018774}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "cpu"], "values": [{"value": 37.0, "step": null, "ts": 1749447400.6889672}]}, "version": 160, "at": 1749447400.7215264}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "memory"], "values": [{"value": 7.912384033203125, "step": null, "ts": 1749447400.6889672}]}, "version": 161, "at": 1749447400.721831}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_0"], "values": [{"value": 0.39471435546875, "step": null, "ts": 1749447400.6889672}]}, "version": 162, "at": 1749447400.7220373}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_1"], "values": [{"value": 0.41815185546875, "step": null, "ts": 1749447400.6889672}]}, "version": 163, "at": 1749447400.72223}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_2"], "values": [{"value": 0.41815185546875, "step": null, "ts": 1749447400.6889672}]}, "version": 164, "at": 1749447400.7224236}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_3"], "values": [{"value": 0.39471435546875, "step": null, "ts": 1749447400.6889672}]}, "version": 165, "at": 1749447400.7226057}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_4"], "values": [{"value": 0.41033935546875, "step": null, "ts": 1749447400.6889672}]}, "version": 166, "at": 1749447400.722787}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_5"], "values": [{"value": 0.43377685546875, "step": null, "ts": 1749447400.6889672}]}, "version": 167, "at": 1749447400.7229736}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_6"], "values": [{"value": 0.43377685546875, "step": null, "ts": 1749447400.6889672}]}, "version": 168, "at": 1749447400.7231514}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_7"], "values": [{"value": 0.41033935546875, "step": null, "ts": 1749447400.6889672}]}, "version": 169, "at": 1749447400.7233274}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_0"], "values": [{"value": 78.86, "step": null, "ts": 1749447400.6889672}]}, "version": 170, "at": 1749447400.7235062}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_1"], "values": [{"value": 61.627, "step": null, "ts": 1749447400.6889672}]}, "version": 171, "at": 1749447400.7236822}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_2"], "values": [{"value": 59.242, "step": null, "ts": 1749447400.6889672}]}, "version": 172, "at": 1749447400.7238562}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_3"], "values": [{"value": 77.445, "step": null, "ts": 1749447400.6889672}]}, "version": 173, "at": 1749447400.7240279}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_4"], "values": [{"value": 62.244, "step": null, "ts": 1749447400.6889672}]}, "version": 174, "at": 1749447400.7241979}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_5"], "values": [{"value": 59.394, "step": null, "ts": 1749447400.6889672}]}, "version": 175, "at": 1749447400.7243686}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_6"], "values": [{"value": 60.134, "step": null, "ts": 1749447400.6889672}]}, "version": 176, "at": 1749447400.724539}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_7"], "values": [{"value": 78.571, "step": null, "ts": 1749447400.6889672}]}, "version": 177, "at": 1749447400.7247083}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "cpu"], "values": [{"value": 41.0, "step": null, "ts": 1749447410.7249184}]}, "version": 178, "at": 1749447410.7443087}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "memory"], "values": [{"value": 8.511531829833984, "step": null, "ts": 1749447410.7249184}]}, "version": 179, "at": 1749447410.744617}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_0"], "values": [{"value": 0.39471435546875, "step": null, "ts": 1749447410.7249184}]}, "version": 180, "at": 1749447410.74482}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_1"], "values": [{"value": 0.41815185546875, "step": null, "ts": 1749447410.7249184}]}, "version": 181, "at": 1749447410.7450159}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_2"], "values": [{"value": 0.41815185546875, "step": null, "ts": 1749447410.7249184}]}, "version": 182, "at": 1749447410.7452037}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_3"], "values": [{"value": 0.39471435546875, "step": null, "ts": 1749447410.7249184}]}, "version": 183, "at": 1749447410.7453961}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_4"], "values": [{"value": 0.41033935546875, "step": null, "ts": 1749447410.7249184}]}, "version": 184, "at": 1749447410.745582}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_5"], "values": [{"value": 0.43377685546875, "step": null, "ts": 1749447410.7249184}]}, "version": 185, "at": 1749447410.7457643}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_6"], "values": [{"value": 0.43377685546875, "step": null, "ts": 1749447410.7249184}]}, "version": 186, "at": 1749447410.745945}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_7"], "values": [{"value": 0.41033935546875, "step": null, "ts": 1749447410.7249184}]}, "version": 187, "at": 1749447410.7461262}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_0"], "values": [{"value": 78.822, "step": null, "ts": 1749447410.7249184}]}, "version": 188, "at": 1749447410.7463095}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_1"], "values": [{"value": 61.036, "step": null, "ts": 1749447410.7249184}]}, "version": 189, "at": 1749447410.7464907}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_2"], "values": [{"value": 58.946, "step": null, "ts": 1749447410.7249184}]}, "version": 190, "at": 1749447410.746669}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_3"], "values": [{"value": 77.604, "step": null, "ts": 1749447410.7249184}]}, "version": 191, "at": 1749447410.7468457}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_4"], "values": [{"value": 62.737, "step": null, "ts": 1749447410.7249184}]}, "version": 192, "at": 1749447410.74702}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_5"], "values": [{"value": 59.365, "step": null, "ts": 1749447410.7249184}]}, "version": 193, "at": 1749447410.7471945}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_6"], "values": [{"value": 59.833, "step": null, "ts": 1749447410.7249184}]}, "version": 194, "at": 1749447410.7473693}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_7"], "values": [{"value": 59.444, "step": null, "ts": 1749447410.7249184}]}, "version": 195, "at": 1749447410.7475433}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "cpu"], "values": [{"value": 46.8, "step": null, "ts": 1749447420.7477317}]}, "version": 196, "at": 1749447420.7836688}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "memory"], "values": [{"value": 9.202865600585938, "step": null, "ts": 1749447420.7477317}]}, "version": 197, "at": 1749447420.7839918}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_1"], "values": [{"value": 100.0, "step": null, "ts": 1749447420.7477317}]}, "version": 198, "at": 1749447420.7841964}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_3"], "values": [{"value": 100.0, "step": null, "ts": 1749447420.7477317}]}, "version": 199, "at": 1749447420.7843878}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_6"], "values": [{"value": 100.0, "step": null, "ts": 1749447420.7477317}]}, "version": 200, "at": 1749447420.7845716}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_7"], "values": [{"value": 100.0, "step": null, "ts": 1749447420.7477317}]}, "version": 201, "at": 1749447420.784753}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_0"], "values": [{"value": 0.39471435546875, "step": null, "ts": 1749447420.7477317}]}, "version": 202, "at": 1749447420.7849357}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_1"], "values": [{"value": 0.45330810546875, "step": null, "ts": 1749447420.7477317}]}, "version": 203, "at": 1749447420.7851212}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_2"], "values": [{"value": 0.41815185546875, "step": null, "ts": 1749447420.7477317}]}, "version": 204, "at": 1749447420.7853124}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_3"], "values": [{"value": 0.42987060546875, "step": null, "ts": 1749447420.7477317}]}, "version": 205, "at": 1749447420.7854946}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_4"], "values": [{"value": 0.41033935546875, "step": null, "ts": 1749447420.7477317}]}, "version": 206, "at": 1749447420.7856715}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_5"], "values": [{"value": 0.43377685546875, "step": null, "ts": 1749447420.7477317}]}, "version": 207, "at": 1749447420.7858481}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_6"], "values": [{"value": 0.45330810546875, "step": null, "ts": 1749447420.7477317}]}, "version": 208, "at": 1749447420.7860234}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_memory_7"], "values": [{"value": 0.42987060546875, "step": null, "ts": 1749447420.7477317}]}, "version": 209, "at": 1749447420.7861962}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_0"], "values": [{"value": 18.775, "step": null, "ts": 1749447420.7477317}]}, "version": 210, "at": 1749447420.7863753}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_1"], "values": [{"value": 83.571, "step": null, "ts": 1749447420.7477317}]}, "version": 211, "at": 1749447420.7865515}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_2"], "values": [{"value": 11.554, "step": null, "ts": 1749447420.7477317}]}, "version": 212, "at": 1749447420.786725}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_3"], "values": [{"value": 78.53, "step": null, "ts": 1749447420.7477317}]}, "version": 213, "at": 1749447420.7868986}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_4"], "values": [{"value": 19.463, "step": null, "ts": 1749447420.7477317}]}, "version": 214, "at": 1749447420.7870734}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_5"], "values": [{"value": 31.704, "step": null, "ts": 1749447420.7477317}]}, "version": 215, "at": 1749447420.7872455}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_6"], "values": [{"value": 79.61, "step": null, "ts": 1749447420.7477317}]}, "version": 216, "at": 1749447420.7874193}
+{"obj": {"type": "LogFloats", "path": ["monitoring", "cbc95b27", "gpu_power_7"], "values": [{"value": 79.057, "step": null, "ts": 1749447420.7477317}]}, "version": 217, "at": 1749447420.7875917}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n[STRAW_FORWARD] === \ub2e8\uc21c\ud654\ub41c 4\ub2e8\uacc4 Forward \uc2dc\uc791 ===", "step": null, "ts": 1749447422.9411962}]}, "version": 218, "at": 1749447422.941288}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447422.9417229}]}, "version": 219, "at": 1749447422.941763}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] \uc785\ub825: torch.Size([8, 16, 2, 128, 128])", "step": null, "ts": 1749447422.941932}]}, "version": 220, "at": 1749447422.9419658}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447422.9421177}]}, "version": 221, "at": 1749447422.94215}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] \ucc98\ub9ac\ub41c \uc785\ub825: [B=8, T=16, C=2, H=128, W=128]", "step": null, "ts": 1749447422.942297}]}, "version": 222, "at": 1749447422.9423296}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447422.942476}]}, "version": 223, "at": 1749447422.9425077}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] \uc785\ub825 \ud1b5\uacc4: min=0.0000, max=1.0000, mean=0.0339", "step": null, "ts": 1749447422.9844098}]}, "version": 224, "at": 1749447422.9845054}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447422.9848316}]}, "version": 225, "at": 1749447422.984869}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] \uc2a4\ud30c\uc774\ud06c \ube44\uc728: 19.84%", "step": null, "ts": 1749447423.0052402}]}, "version": 226, "at": 1749447423.0052986}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447423.0059507}]}, "version": 227, "at": 1749447423.0059974}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] Phase 1: SENC (Spike Encoding)", "step": null, "ts": 1749447423.0061615}]}, "version": 228, "at": 1749447423.0062022}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447423.0063763}]}, "version": 229, "at": 1749447423.0064085}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] SENC \ucd9c\ub825: torch.Size([8, 64, 384])", "step": null, "ts": 1749447423.882144}]}, "version": 230, "at": 1749447423.8823125}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447423.8826666}]}, "version": 231, "at": 1749447423.8827026}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] SENC \ubc1c\ud654\uc728: mean=0.160398, std=0.157218", "step": null, "ts": 1749447423.8832753}]}, "version": 232, "at": 1749447423.8833108}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447423.8836064}]}, "version": 233, "at": 1749447423.8836408}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] Phase 2: MSP (Multi-Scale Processing)", "step": null, "ts": 1749447423.8839595}]}, "version": 234, "at": 1749447423.883995}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447423.8843298}]}, "version": 235, "at": 1749447423.8843622}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] MSP \ucd9c\ub825: 3\uac1c \uc2a4\ucf00\uc77c", "step": null, "ts": 1749447423.90753}]}, "version": 236, "at": 1749447423.9076009}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447423.9078972}]}, "version": 237, "at": 1749447423.907933}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD]   \uc2a4\ucf00\uc77c 0: torch.Size([8, 64, 384]), \ubc1c\ud654\uc728 \ud3c9\uade0=0.268799", "step": null, "ts": 1749447423.9081974}]}, "version": 238, "at": 1749447423.9082327}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447423.9084408}]}, "version": 239, "at": 1749447423.9084744}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD]   \uc2a4\ucf00\uc77c 1: torch.Size([8, 16, 384]), \ubc1c\ud654\uc728 \ud3c9\uade0=0.263428", "step": null, "ts": 1749447423.9087038}]}, "version": 240, "at": 1749447423.908737}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447423.9089239}]}, "version": 241, "at": 1749447423.9089558}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD]   \uc2a4\ucf00\uc77c 2: torch.Size([8, 4, 384]), \ubc1c\ud654\uc728 \ud3c9\uade0=0.246948", "step": null, "ts": 1749447423.9091547}]}, "version": 242, "at": 1749447423.9091861}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447423.9102128}]}, "version": 243, "at": 1749447423.9102466}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] Phase 3: LI (Lateral Inhibition) - \uacbd\uc7c1\uc801 \uc2a4\ud30c\uc774\ud0b9", "step": null, "ts": 1749447423.9111211}]}, "version": 244, "at": 1749447423.911154}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447423.9120166}]}, "version": 245, "at": 1749447423.9120486}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] LI \ucd9c\ub825: torch.Size([8, 64, 384])", "step": null, "ts": 1749447424.2000132}]}, "version": 246, "at": 1749447424.2001092}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.200432}]}, "version": 247, "at": 1749447424.2004678}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] LI \ud6c4 \ubc1c\ud654\uc728: mean=0.131912, std=0.279014", "step": null, "ts": 1749447424.2007763}]}, "version": 248, "at": 1749447424.2008104}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.2010596}]}, "version": 249, "at": 1749447424.2010934}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] Phase 4: SC (Spike Classifier) - \ubc1c\ud654\uc728+\ud0c0\uc774\ubc0d \uc5b4\ud150\uc158", "step": null, "ts": 1749447424.2014284}]}, "version": 250, "at": 1749447424.2014635}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.2016954}]}, "version": 251, "at": 1749447424.2017286}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] \ucd5c\uc885 logits: torch.Size([8, 11])", "step": null, "ts": 1749447424.2185292}]}, "version": 252, "at": 1749447424.2185917}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.218832}]}, "version": 253, "at": 1749447424.2188656}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] Logits \ubc94\uc704: [-0.338, 0.367]", "step": null, "ts": 1749447424.2193024}]}, "version": 254, "at": 1749447424.2193365}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.2195566}]}, "version": 255, "at": 1749447424.2195892}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] \uc608\uce21 \ubd84\ud3ec: [0.09689502418041229, 0.07300861924886703, 0.08360778540372849, 0.083170086145401, 0.09871869534254074]", "step": null, "ts": 1749447424.219923}]}, "version": 256, "at": 1749447424.2199564}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.2201967}]}, "version": 257, "at": 1749447424.2202303}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] === 4\ub2e8\uacc4 Forward \uc644\ub8cc ===\n", "step": null, "ts": 1749447424.220415}]}, "version": 258, "at": 1749447424.220447}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.220651}]}, "version": 259, "at": 1749447424.220683}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[DEBUG] Step 0: Input shape=torch.Size([8, 16, 2, 128, 128]), sparsity=80.2%", "step": null, "ts": 1749447424.2265692}]}, "version": 260, "at": 1749447424.2266078}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.2268121}]}, "version": 261, "at": 1749447424.2268453}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[DEBUG] Step 0: Output shape=torch.Size([8, 11]), range=[-0.338, 0.367]", "step": null, "ts": 1749447424.227097}]}, "version": 262, "at": 1749447424.22713}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.2273195}]}, "version": 263, "at": 1749447424.2273524}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[DEBUG] Step 0: Firing rate mean=0.131617", "step": null, "ts": 1749447424.2276254}]}, "version": 264, "at": 1749447424.2276583}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.2278373}]}, "version": 265, "at": 1749447424.2278695}
+{"obj": {"type": "LogFloats", "path": ["train", "batch", "loss"], "values": [{"value": 2.2788145542144775, "step": 0, "ts": 1749447424.5953255}]}, "version": 266, "at": 1749447424.5953825}
+{"obj": {"type": "LogFloats", "path": ["train", "batch", "accuracy"], "values": [{"value": 25.0, "step": 0, "ts": 1749447424.5956786}]}, "version": 267, "at": 1749447424.5957055}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n[STRAW_FORWARD] === \ub2e8\uc21c\ud654\ub41c 4\ub2e8\uacc4 Forward \uc2dc\uc791 ===", "step": null, "ts": 1749447424.8496091}]}, "version": 268, "at": 1749447424.8496842}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.850026}]}, "version": 269, "at": 1749447424.8500712}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] \uc785\ub825: torch.Size([1, 16, 2, 128, 128])", "step": null, "ts": 1749447424.8502626}]}, "version": 270, "at": 1749447424.8502965}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.8504753}]}, "version": 271, "at": 1749447424.8505087}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] \ucc98\ub9ac\ub41c \uc785\ub825: [B=1, T=16, C=2, H=128, W=128]", "step": null, "ts": 1749447424.8506944}]}, "version": 272, "at": 1749447424.8507266}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.8509293}]}, "version": 273, "at": 1749447424.8509614}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] \uc785\ub825 \ud1b5\uacc4: min=0.0000, max=1.0000, mean=0.0451", "step": null, "ts": 1749447424.851137}]}, "version": 274, "at": 1749447424.8511689}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.8513374}]}, "version": 275, "at": 1749447424.851369}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] \uc2a4\ud30c\uc774\ud06c \ube44\uc728: 23.02%", "step": null, "ts": 1749447424.8516436}]}, "version": 276, "at": 1749447424.8516762}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.8519838}]}, "version": 277, "at": 1749447424.8520184}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] Phase 1: SENC (Spike Encoding)", "step": null, "ts": 1749447424.8521662}]}, "version": 278, "at": 1749447424.8521981}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.8523526}]}, "version": 279, "at": 1749447424.852384}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] SENC \ucd9c\ub825: torch.Size([1, 64, 384])", "step": null, "ts": 1749447424.9362051}]}, "version": 280, "at": 1749447424.9362705}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.9365308}]}, "version": 281, "at": 1749447424.9365647}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] SENC \ubc1c\ud654\uc728: mean=0.050064, std=0.051354", "step": null, "ts": 1749447424.9368854}]}, "version": 282, "at": 1749447424.9369187}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.9372005}]}, "version": 283, "at": 1749447424.9372356}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] Phase 2: MSP (Multi-Scale Processing)", "step": null, "ts": 1749447424.937462}]}, "version": 284, "at": 1749447424.9374938}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.9376986}]}, "version": 285, "at": 1749447424.9377308}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] MSP \ucd9c\ub825: 3\uac1c \uc2a4\ucf00\uc77c", "step": null, "ts": 1749447424.941754}]}, "version": 286, "at": 1749447424.9417899}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.941983}]}, "version": 287, "at": 1749447424.9420152}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD]   \uc2a4\ucf00\uc77c 0: torch.Size([1, 64, 384]), \ubc1c\ud654\uc728 \ud3c9\uade0=0.000933", "step": null, "ts": 1749447424.9422498}]}, "version": 288, "at": 1749447424.9422824}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.9424636}]}, "version": 289, "at": 1749447424.942496}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD]   \uc2a4\ucf00\uc77c 1: torch.Size([1, 16, 384]), \ubc1c\ud654\uc728 \ud3c9\uade0=-0.000932", "step": null, "ts": 1749447424.942713}]}, "version": 290, "at": 1749447424.942745}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.9433968}]}, "version": 291, "at": 1749447424.9434307}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD]   \uc2a4\ucf00\uc77c 2: torch.Size([1, 4, 384]), \ubc1c\ud654\uc728 \ud3c9\uade0=-0.000451", "step": null, "ts": 1749447424.9436154}]}, "version": 292, "at": 1749447424.943648}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.9438694}]}, "version": 293, "at": 1749447424.9439027}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] Phase 3: LI (Lateral Inhibition) - \uacbd\uc7c1\uc801 \uc2a4\ud30c\uc774\ud0b9", "step": null, "ts": 1749447424.9440875}]}, "version": 294, "at": 1749447424.9441202}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.944273}]}, "version": 295, "at": 1749447424.9443045}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] LI \ucd9c\ub825: torch.Size([1, 64, 384])", "step": null, "ts": 1749447424.9606326}]}, "version": 296, "at": 1749447424.960667}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.9608479}]}, "version": 297, "at": 1749447424.9608798}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] LI \ud6c4 \ubc1c\ud654\uc728: mean=0.000766, std=0.010044", "step": null, "ts": 1749447424.9611037}]}, "version": 298, "at": 1749447424.9611351}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.961407}]}, "version": 299, "at": 1749447424.9614403}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] Phase 4: SC (Spike Classifier) - \ubc1c\ud654\uc728+\ud0c0\uc774\ubc0d \uc5b4\ud150\uc158", "step": null, "ts": 1749447424.961638}]}, "version": 300, "at": 1749447424.96167}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.9618468}]}, "version": 301, "at": 1749447424.961878}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] \ucd5c\uc885 logits: torch.Size([1, 11])", "step": null, "ts": 1749447424.967315}]}, "version": 302, "at": 1749447424.9673502}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.9675333}]}, "version": 303, "at": 1749447424.9675658}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] Logits \ubc94\uc704: [-0.140, 0.175]", "step": null, "ts": 1749447424.96786}]}, "version": 304, "at": 1749447424.9678917}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.968065}]}, "version": 305, "at": 1749447424.968097}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] \uc608\uce21 \ubd84\ud3ec: [0.09511938691139221, 0.07991773635149002, 0.0807277113199234, 0.08774838596582413, 0.09463996440172195]", "step": null, "ts": 1749447424.9683633}]}, "version": 306, "at": 1749447424.9683952}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.9686043}]}, "version": 307, "at": 1749447424.9686365}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "[STRAW_FORWARD] === 4\ub2e8\uacc4 Forward \uc644\ub8cc ===\n", "step": null, "ts": 1749447424.9688506}]}, "version": 308, "at": 1749447424.9688818}
+{"obj": {"type": "LogStrings", "path": ["monitoring", "cbc95b27", "stdout"], "values": [{"value": "\n", "step": null, "ts": 1749447424.96911}]}, "version": 309, "at": 1749447424.9691412}

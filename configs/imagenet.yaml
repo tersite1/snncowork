@@ -1,0 +1,170 @@
+# ==========================================================
+#  STRAW v2 – Optimized ImageNet Config (Adapted from DVS Gesture)
+# ==========================================================
+
+# ─────────────────── 데이터 & 경로 ───────────────────
+dataset          : imagenet
+data_path        : /mnt/server13_hard1/byeongjun/ImageNet  # Pre-split: train and val subdirs
+output_dir       : outputs/imagenet_a100_optimized_0718
+
+# ─────────────────── 모델 선택 ───────────────────────
+model_size       : base
+embed_dim        : 256
+patch_scales     : [4, 8, 16]  # Adapted from DVS Gesture for better multi-scale on 224px
+norm_type        : batch       # From DVS Gesture
+
+# ─────────────────── 입력 & 태스크 ───────────────────
+input_size       : 224
+in_channels      : 2           # RGB for ImageNet
+num_classes      : 1000
+time_steps       : 16          # Balanced between memory and performance
+
+# ─────────────────── 훈련 하이퍼파라미터 ─────────────
+epochs           : 350
+batch_size       : 32          # Reduced for A100 stability on 224px
+lr               : 1.0e-4      # From DVS Gesture for conservative learning
+weight_decay     : 5.0e-5      # From DVS Gesture
+grad_clip        : 0.1         # Lowered for gradient stability
+dropout          : 0.1
+amp              : false       # Disabled initially for debugging (enable if stable)
+
+# ─────────────────── SNN / LIF 파라미터 ─────────────
+tau_mem          : 2.2         # From DVS Gesture
+threshold_scale  : 0.25
+dt               : 1.0
+adaptive_threshold: true
+target_activity  : 0.25        # From DVS Gesture
+surrogate_type   : super_spike
+
+# ─────────────────── 분산 훈련 최적화 ─────────────
+competition_strength : 0.8     # Slightly reduced from DVS Gesture
+num_neighbors        : 9       # From DVS Gesture
+lambda_interval      : 0.5
+kappa_burst          : 0.3
+sparsity_ratio_range : [0.3, 0.9]  # Widened from DVS Gesture for ImageNet variability
+sparse_ratio         : 0.75    # From DVS Gesture
+
+# ─────────────────── 손실 함수 설정 ──────────────────
+loss_type        : crossentropy
+loss:
+  label_smoothing: 0.1         # From both configs
+
+# ─────────────────── 스케줄러 설정 ───────────────────
+scheduler        : cosine
+warmup_epochs    : 5           # From DVS Gesture (shorter warmup)
+min_lr           : 5.0e-6      # From DVS Gesture
+
+# ─────────────────── 데이터 증강 (NDA Adapted) ────────
+data_aug:
+  enabled        : true        # Enabled with NDA from DVS Gesture
+  
+  # Safe spatial (from DVS Gesture, tuned for ImageNet)
+  safe_spatial:
+    horizontal_flip: 0.3
+    prob_threshold : 0.15
+  
+  # Conservative zoom (from DVS Gesture)
+  conservative_zoom:
+    enabled      : true
+    scale_range  : [0.95, 1.05]
+    prob         : 0.2
+  
+  # NDA geometric (from DVS Gesture, adjusted for 224px)
+  nda_geometric:
+    enabled      : true
+    roll_range   : [-4, 4]
+    rotation_degrees: 20
+    shear_range  : [-20, 20]
+  
+  # NDA advanced (from DVS Gesture, enabled for ImageNet diversity)
+  nda_advanced:
+    enabled      : true
+    cutout:
+      enabled    : true
+      length     : 28           # Scaled up from 14 for 224px
+      prob       : 0.3
+    cutmix:
+      enabled    : true
+      alpha      : 1.0
+      prob       : 0.4
+  
+  # Photometric (enabled for RGB, from ImageNet original)
+  photometric:
+    enabled      : true
+    brightness   : 0.2
+    contrast     : 0.2
+    saturation   : 0.2
+    hue          : 0.05
+    prob         : 0.7
+  
+  # Noise (from ImageNet original, low prob)
+  noise:
+    enabled      : true
+    gaussian_std : 0.005
+    prob         : 0.2
+
+# ─────────────────── 시스템 & Loader ─────────────
+num_workers       : 8            # Reduced from 12 for memory
+pin_memory        : true         # From DVS Gesture
+persistent_workers: true         # From DVS Gesture
+seed             : 42
+validation_split : 0.0           # Pre-split data, no internal split
+max_samples_per_class: 1500      # Retained
+
+# ─────────────────── 시각화 / 디버그 ────────────────
+debug            : true          # Enabled for troubleshooting
+visualize        : true
+viz_freq         : 10            # From DVS Gesture (balanced)
+use_class_weights: true          # From DVS Gesture
+
+# ─────────────────── AMP 설정 ───────────────
+amp_config:
+  enabled         : true
+  init_scale      : 64
+  growth_factor   : 1.5
+  backoff_factor  : 0.5
+  growth_interval : 1000
+
+# ─────────────────── Neptune.ai 로깅 ────────────────
+enable_neptune    : true
+neptune:
+  enabled         : true
+  project         : "tersite1/STRAW"
+  api_token       : "eyJhcGlfYWRkcmVzcyI6Imh0dHBzOi8vYXBwLm5lcHR1bmUuYWkiLCJhcGlfdXJsIjoiaHR0cHM6Ly9hcHAubmVwdHVuZS5haSIsImFwaV9rZXkiOiIyZGI1MDUzMi0xNWE5LTQxZTEtYTFkZS1jM2E3NzJiNzY3ZmEifQ=="
+  run_name        : "STRAW_ImageNet_A100_224px_Optimized"
+  tags            : ["STRAW", "ImageNet", "A100", "224px", "Base", "NDA"]
+  log_frequency   : 5            # From DVS Gesture (reduced load)
+
+# ─────────────────── 테스트 설정 (Adapted from DVS Gesture) ──────────
+test:
+  batch_size        : 32
+  save_predictions  : true
+  detailed_analysis : true
+  visualize         : true
+  viz_samples       : 5
+  
+  # TTA (adapted for ImageNet)
+  tta:
+    enabled         : true
+    nda_based       : true
+    horizontal_flip : true
+    conservative_zoom: true
+    rotations       : [0, 10, -10]
+  
+  outputs:
+    confusion_matrix: true
+    class_report    : true
+    per_class_acc   : true
+    save_logits     : true
+
+# ─────────────────── 버전 정보 ────────────────────────
+version:
+  config_version  : "2.1_ImageNet_NDA_Adapted"
+  dataset         : "ImageNet_optimized"
+  augmentation    : "NDA_geometric_photometric"
+  removed_items   : ["temporal_jitter", "event_zoom", "event_drop"]
+  last_updated    : "2025-07-18"
+
+# ✅ 필수 설정
+classifier_lr_multiplier : 5.0
+preserve_sparsity       : false

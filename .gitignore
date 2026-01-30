@@ -1,6 +1,57 @@
+# Output directories
 outputs/
 outputs_backup/
-test_results_multi_gpu/
-cifar10dvs.zip
+test_results*/
+
+# Data
 data/
 DvsGesture/
+cifar10dvs.zip
+*.zip
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Logging
+.neptune/
+wandb/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Checkpoints (optional - uncomment if needed)
+# *.pth
+# *.pt
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Legacy
+legacy/

@@ -1,0 +1,121 @@
+# ==========================================================
+#  SPARTA-Former - DVS Gesture Training Config
+#  Spikformer + Temporal Attention Bias
+# ==========================================================
+
+# ─────────────────── Dataset ──────────────────────────────
+dataset_name     : dvs_gesture
+data_path        : /mnt/server7_hard3/snn_team/DvsGesture/events_np
+output_dir       : outputs/sparta_former_dvs
+
+# ─────────────────── Model (SPARTAFormer) ─────────────────
+model_type       : sparta_former
+embed_dim        : 256
+depth            : 2                                # Number of transformer blocks
+num_heads        : 8                                # Attention heads
+
+# Temporal Attention (learnable)
+temporal_attention:
+  timing_weight    : 0.4                            # α: 최초발화시점 (초기값)
+  interval_weight  : 0.3                            # β: 발화간격 (초기값)
+  firing_weight    : 0.3                            # γ: 발화율 (초기값)
+  bias_scale       : 1.0                            # λ: temporal strength
+  learnable_weights: true                           # α, β, γ를 학습 가능하게
+  attention_mode   : gating                         # 'bias', 'gating', 'spike_driven'
+
+# ─────────────────── Input ────────────────────────────────
+input_size       : 128
+in_channels      : 2                                # DVS polarity
+num_classes      : 11                               # DVS Gesture classes
+time_steps       : 16                               # temporal bins
+
+# ─────────────────── Training ─────────────────────────────
+epochs           : 200
+batch_size       : 16                               # per GPU
+lr               : 5.0e-4
+weight_decay     : 5.0e-2
+grad_clip        : 1.0
+dropout          : 0.1
+amp              : true                             # mixed precision
+
+# ─────────────────── SNN ──────────────────────────────────
+tau_mem          : 2.0
+threshold_scale  : 0.2
+dt               : 1.0
+adaptive_threshold: true
+target_activity  : 0.2
+surrogate_type   : super_spike
+
+# ─────────────────── Loss ─────────────────────────────────
+loss_type        : crossentropy
+loss:
+  label_smoothing: 0.1
+
+# ─────────────────── Scheduler ────────────────────────────
+scheduler        : cosine
+warmup_epochs    : 10
+min_lr           : 1.0e-6
+
+# ─────────────────── Data Augmentation (NDA) ──────────────
+data_aug:
+  enabled        : true
+  safe_spatial:
+    horizontal_flip: 0.5
+    prob_threshold : 0.2
+  conservative_zoom:
+    enabled      : true
+    scale_range  : [0.9, 1.1]
+    prob         : 0.3
+  nda_geometric:
+    enabled      : true
+    roll_range   : [-8, 8]
+    rotation_degrees: 25
+    shear_range  : [-25, 25]
+  nda_advanced:
+    enabled      : true
+    cutout:
+      enabled    : true
+      length     : 20
+      prob       : 0.4
+    cutmix:
+      enabled    : true
+      alpha      : 1.0
+      prob       : 0.3
+
+# ─────────────────── System ───────────────────────────────
+num_workers         : 8
+pin_memory          : true
+persistent_workers  : true
+seed                : 42
+validation_split    : 0.2
+
+# ─────────────────── Logging ──────────────────────────────
+debug               : false
+visualize           : false
+viz_freq            : 20
+
+# Neptune (optional)
+enable_neptune    : false
+neptune:
+  enabled         : false
+  project         : "your-project/sparta-former"
+  run_name        : "dvs_spartaformer"
+  tags            : ["SPARTAFormer", "DVS-Gesture", "TemporalBias"]
+
+# ─────────────────── WandB (Recommended) ─────────────────────
+enable_wandb      : true
+wandb:
+  enabled         : true
+  project         : "sparta-former"
+  run_name        : null                                # null이면 자동 생성
+  tags            : ["SPARTAFormer", "DVS-Gesture", "Gating"]
+
+# ─────────────────── Test ─────────────────────────────────
+test:
+  batch_size        : 32
+  save_predictions  : true
+  detailed_analysis : true
+  tta:
+    enabled         : true
+    horizontal_flip : true
+    rotations       : [0, 15, -15]

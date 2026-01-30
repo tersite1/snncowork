@@ -19,10 +19,10 @@ T_train: 4
 dt: 0.331
 
 # STRAW-specific parameters
-patch_scales: [4, 8, 16]
+patch_scales: [4, 8, 12]
 num_hierarchical_levels: 4 
 max_neighbors: 20
-tau_mem: 0.5
+tau_mem: 2.0
 threshold_scale: 1.5
 timing_temperature: 2.0
 enable_mapping_trace: true

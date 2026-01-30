@@ -1,873 +1,624 @@
 import os
+import sys
+import datetime
 import argparse
 import yaml
+from pathlib import Path
+
+# ✅ Matplotlib 백엔드 설정 (가장 먼저!)
+import matplotlib
+matplotlib.use('Agg')  # GUI 없는 백엔드 강제 설정
+import matplotlib.pyplot as plt
+plt.ioff()  # 인터랙티브 모드 비활성화
+
 import torch
 import torch.nn as nn
 import torch.distributed as dist
-import datetime
-from tqdm import tqdm
-import time
-import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
-from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
-import json
-
-from torch.utils.data import DataLoader, DistributedSampler, SequentialSampler
 from torch.nn.parallel import DistributedDataParallel as DDP
-from utils.datasets import create_dataset
+from torch.utils.data import DataLoader
+from torch.utils.data.distributed import DistributedSampler
+
+# SpikingJelly functional 추가
+try:
+    from spikingjelly.activation_based import functional
+    SPIKINGJELLY_FUNCTIONAL_AVAILABLE = True
+except ImportError:
+    try:
+        from spikingjelly.clock_driven import functional
+        SPIKINGJELLY_FUNCTIONAL_AVAILABLE = True
+    except ImportError:
+        SPIKINGJELLY_FUNCTIONAL_AVAILABLE = False
+        print("[WARNING] SpikingJelly functional not available")
+
+# Progress bar
+from tqdm import tqdm
+
+# Data & augmentation
+from utils.datasets import DVSGestureFrameDataset, CIFAR10DVSDataset
 from utils.augment import get_transform
-from utils.metrics import MetricLogger, accuracy
 
+# sklearn (optional)
 try:
-    from torchinfo import summary
-    TORCHINFO_AVAILABLE = True
+    from sklearn.metrics import classification_report, confusion_matrix
+    import seaborn as sns
+    SKLEARN_AVAILABLE = True
 except ImportError:
-    TORCHINFO_AVAILABLE = False
+    print("[WARNING] sklearn/seaborn not available, limited analysis")
+    SKLEARN_AVAILABLE = False
 
-# Neptune 관련 import
-try:
-    import neptune
-    NEPTUNE_AVAILABLE = True
-except ImportError:
-    NEPTUNE_AVAILABLE = False
-
-# 시각화 imports
-from utils.visualization import (
-    create_analysis_dashboard,
-    visualize_snap_radius_evolution,
-    visualize_snap_biological_features
+# Model
+from model import (
+    create_straw_model,
+    print_model_summary,
 )
 
-def print_test_banner():
-    """Print STRAW Test ASCII art banner"""
-    banner = """
-████████╗███████╗███████╗████████╗     ███████╗████████╗██████╗  █████╗ ██╗    ██╗
-╚══██╔══╝██╔════╝██╔════╝╚══██╔══╝     ██╔════╝╚══██╔══╝██╔══██╗██╔══██╗██║    ██║
-   ██║   █████╗  ███████╗   ██║        ███████╗   ██║   ██████╔╝███████║██║ █╗ ██║
-   ██║   ██╔══╝  ╚════██║   ██║        ╚════██║   ██║   ██╔══██╗██╔══██║██║███╗██║
-   ██║   ███████╗███████║   ██║        ███████║   ██║   ██║  ██║██║  ██║╚███╔███╔╝
-   ╚═╝   ╚══════╝╚══════╝   ╚═╝        ╚══════╝   ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═╝ ╚══╝╚══╝ 
+# Utils
+from utils.metrics import accuracy, MetricLogger
+from utils.visualization import comprehensive_snn_visualization
 
-Spike-based Transformer for Recognition and Analysis of Waveforms - Testing
-===========================================================================
-"""
-    print(banner)
+# 기존 train.py에서 필요한 함수들 임포트
+from train import (
+    setup_distributed, 
+    cleanup_distributed,
+    load_config,
+    build_criterion,
+    CrossEntropyLossWrapper,
+    ModernSNNLoss
+)
 
-def parse_args():
-    parser = argparse.ArgumentParser(description='STRAW Model Testing')
-    parser.add_argument('--cfg', type=str, default='configs/base.yaml', help='Path to config YAML')
-    parser.add_argument('--checkpoint', type=str, required=True, help='Path to trained model checkpoint')
-    parser.add_argument('--output_dir', type=str, default='test_results', help='Output directory for test results')
-    parser.add_argument('--ddp', action='store_true', help='Use DDP for multi-GPU testing')
-    parser.add_argument('--visualize', action='store_true', help='Enable detailed visualization')
-    parser.add_argument('--save_predictions', action='store_true', help='Save individual predictions')
-    parser.add_argument('--batch_size', type=int, default=None, help='Override batch size for testing')
-    parser.add_argument('--num_samples', type=int, default=None, help='Limit number of test samples')
-    return parser.parse_args()
+# Error detection
+torch.autograd.set_detect_anomaly(True)
 
-def load_config(path):
-    """Load and parse YAML configuration (same as train.py)"""
-    with open(path, 'r') as f:
-        cfg = yaml.safe_load(f)
-    
-    # ✅ 강화된 numeric fields 처리 (train.py와 동일)
-    numeric_fields = [
-        'lr', 'weight_decay', 'T', 'T_train', 'epochs', 'batch_size', 
-        'embed_dim', 'input_size', 'num_classes', 'time_steps',
-        'num_workers', 'tau_mem', 'threshold_scale', 'timing_temperature', 'dt',
-        'max_neighbors', 'num_hierarchical_levels', 'min_lr', 'step_size', 'gamma',
-        'patience', 'early_stopping_patience', 'viz_freq', 'snap_viz_freq',
-        'seed', 'grad_clip', 'gradient_accumulation_steps', 'save_interval', 'print_freq',
-        'ema_decay', 'max_sample_batches',
-        # ✅ Test 관련 numeric fields 추가
-        'test_batch_size', 'test_num_samples'
-    ]
-    
-    for field in numeric_fields:
-        if field in cfg:
-            try:
-                value = cfg[field]
-                if isinstance(value, str):
-                    if 'e' in value.lower() or '.' in value:
-                        cfg[field] = float(value)
-                    else:
-                        cfg[field] = int(value)
-                elif isinstance(value, (int, float)):
-                    cfg[field] = value
-            except (ValueError, TypeError) as e:
-                print(f"[WARNING] Failed to convert {field}={cfg[field]} to number: {e}")
-                if field == 'lr':
-                    cfg[field] = 3e-4
-                elif field == 'weight_decay':
-                    cfg[field] = 1e-4
-    
-    # Boolean fields 처리
-    boolean_fields = [
-        'enable_neptune', 'amp', 'enable_mapping_trace', 'early_stopping',
-        'distributed', 'sync_bn', 'fp16', 'use_ema', 'use_class_weights', 'visualize',
-        # ✅ Test 관련 boolean fields 추가
-        'test_visualize', 'test_save_predictions'
-    ]
-    for field in boolean_fields:
-        if field in cfg and isinstance(cfg[field], str):
-            cfg[field] = cfg[field].lower() in ['true', '1', 'yes', 'on']
-    
-    # List fields 처리
-    if 'patch_scales' in cfg and isinstance(cfg['patch_scales'], str):
-        cfg['patch_scales'] = [int(x.strip()) for x in cfg['patch_scales'].split(',')]
-    
-    # 기본값 설정들
-    cfg_defaults = {
-        'lr': 3e-4,
-        'weight_decay': 1e-4,
-        'viz_freq': 10,
-        'snap_viz_freq': 5,
-        'print_freq': 50,
-        'save_interval': 10,
-        'grad_clip': 1.0,
-        'gradient_accumulation_steps': 1,
-        'seed': 42,
-        'num_workers': 4,
-        'class_weight_method': 'balanced',
-        'max_sample_batches': 10,
-        'label_smoothing': 0.1,
-        # ✅ Test 관련 기본값 추가
-        'test_batch_size': 32,
-        'test_output_dir': 'test_results',
-        'test_visualize': True,
-        'test_save_predictions': False,
-        'test_num_samples': None
-    }
-    
-    for key, default_value in cfg_defaults.items():
-        if key not in cfg:
-            cfg[key] = default_value
-    
-    return argparse.Namespace(**cfg)
+# -----------------------------------------------------------------
+#                       TEST DATALOADER
+# -----------------------------------------------------------------
+def build_test_loader(cfg, *, distributed=False, rank=0, world_size=1):
+    """테스트용 데이터로더 구성 (config와 완벽 호환)"""
+    te_tf = get_transform("test", cfg.input_size, cfg)
 
-def ddp_setup():
-    """DDP 환경 초기화"""
-    dist.init_process_group(backend="nccl")
-    local_rank = int(os.environ["LOCAL_RANK"])
-    torch.cuda.set_device(local_rank)
-    return local_rank
+    ds_kw = dict(
+        num_bins=cfg.time_steps,
+        width=cfg.input_size,
+        height=cfg.input_size,
+        encoding_mode="rate",
+        preserve_sparsity=getattr(cfg, "preserve_sparsity", True),
+        apply_augmentation=False,
+    )
 
-def cleanup():
-    """Process group 정리"""
-    if dist.is_initialized():
-        dist.destroy_process_group()
-
-def setup_neptune_test(cfg, rank=0, checkpoint_path=None):
-    """Neptune 테스트 설정"""
-    if not NEPTUNE_AVAILABLE or rank != 0:
-        return None
+    dataset_name = getattr(cfg, 'dataset_type', getattr(cfg, 'dataset', 'dvs_gesture')).lower()
     
-    neptune_config = getattr(cfg, 'neptune', {})
-    enable_neptune = (neptune_config.get('enabled', False) or 
-                     getattr(cfg, 'enable_neptune', False))
-    
-    if not enable_neptune:
-        return None
-    
-    project = (neptune_config.get('project') or 
-               getattr(cfg, 'neptune_project', None) or 
-               os.getenv('NEPTUNE_PROJECT'))
-    
-    api_token = (neptune_config.get('api_token') or 
-                 getattr(cfg, 'neptune_api_token', None) or 
-                 os.getenv('NEPTUNE_API_TOKEN'))
-    
-    if not project or not api_token:
-        return None
-    
-    try:
-        run_name = f"test_{neptune_config.get('run_name', 'straw_test')}"
-        tags = neptune_config.get('tags', ['STRAW']) + ['TEST']
-        
-        run = neptune.init_run(
-            project=project,
-            api_token=api_token,
-            name=run_name,
-            tags=tags
+    if dataset_name in ['cifar10_dvs', 'cifar10dvs']:
+        from utils.datasets import CIFAR10DVSDataset
+        test_set = CIFAR10DVSDataset(
+            root_dir=os.path.join(cfg.data_path, 'test'), 
+            split="train_full",
+            transform=te_tf, 
+            **ds_kw
         )
-        
-        # Test config 로깅
-        run['test_config'] = {
-            'checkpoint_path': checkpoint_path,
-            'dataset_type': getattr(cfg, 'dataset_type', 'unknown'),
-            'model/embed_dim': cfg.embed_dim,
-            'model/num_classes': cfg.num_classes,
-            'model/time_steps': getattr(cfg, 'time_steps', cfg.T),
-        }
-        
-        return run
-    except Exception as e:
-        print(f"[ERROR] Failed to initialize Neptune: {e}")
-        return None
+    else:
+        test_set = DVSGestureFrameDataset(
+            cfg.data_path, 
+            split="test", 
+            transform=te_tf, 
+            **ds_kw
+        )
 
-def get_test_loader(cfg, distributed=False, rank=0, world_size=1, batch_size=None):
-    """Create test data loader (same structure as train.py)"""
-    dataset_type = getattr(cfg, 'dataset_type', 'dvsgesture')
+    batch_size = getattr(cfg, 'test_batch_size', cfg.batch_size)
     
+    dl_kw = dict(
+        batch_size=batch_size,
+        num_workers=cfg.num_workers,
+        pin_memory=getattr(cfg, 'pin_memory', False),
+        persistent_workers=getattr(cfg, 'persistent_workers', True),
+    )
+
+    # 🔥 shuffle=True 넣는다. (테스트셋 순서 bias 제거)
+    test_loader = DataLoader(test_set, shuffle=True, drop_last=False, **dl_kw)
+
     if rank == 0:
-        print(f"[INFO] Loading test dataset: {dataset_type}")
+        print(f"[INFO] Using dataset: {dataset_name}")
+        print(f"[INFO] Test batch size: {batch_size}")
+        print(f"[INFO] Test batches: {len(test_loader)}")
     
-    # Use test transform (no augmentation)
-    test_transform = get_transform('test', cfg.input_size)
-    
-    # Dataset parameters (same as train.py)
-    if dataset_type in ['dvs_gesture']:
-        test_kwargs = {
-            'num_bins': getattr(cfg, 'time_steps', cfg.T),
-        }
-    elif dataset_type in ['cifar10', 'cifar100']:
-        test_kwargs = {
-            'input_size': cfg.input_size,
-            'time_steps': getattr(cfg, 'time_steps', cfg.T),
-            'encoding': getattr(cfg, 'encoding', 'direct'),
-            'dataset': dataset_type,
-        }
-    elif dataset_type in ['cifar10_dvs']:
-        test_kwargs = {
-            'num_bins': getattr(cfg, 'time_steps', cfg.T),
-        }
-    else:
-        test_kwargs = {
-            'time_steps': getattr(cfg, 'time_steps', cfg.T),
-            'num_bins': getattr(cfg, 'time_steps', cfg.T),
-            'encoding': getattr(cfg, 'encoding', 'direct'),
-        }
-    
-    # Create test dataset
-    test_set = create_dataset(
-        dataset_name=dataset_type,
-        root_dir=cfg.data_path,
-        split='test',
-        transform=test_transform,
-        **test_kwargs
-    )
-    
-    # ✅ Config에서 배치 크기 결정
-    effective_batch_size = batch_size or getattr(cfg, 'test_batch_size', cfg.batch_size)
-    
-    if distributed:
-        test_sampler = DistributedSampler(
-            test_set, num_replicas=world_size, rank=rank, shuffle=False
-        )
-    else:
-        test_sampler = SequentialSampler(test_set)
-    
-    test_loader = DataLoader(
-        test_set, 
-        batch_size=effective_batch_size, 
-        sampler=test_sampler,
-        num_workers=getattr(cfg, "num_workers", 4), 
-        pin_memory=True,
-        drop_last=False
-    )
-    
-    return test_loader, test_sampler
+    return test_loader
 
-def create_model(cfg):
-    """Create STRAW model from config (same as train.py)"""
-    from model import create_straw_model
+
+# -----------------------------------------------------------------
+#                       MODEL LOADING
+# -----------------------------------------------------------------
+
+def load_model_from_checkpoint(cfg, checkpoint_path, device, rank, world_size, debug=False):
+    """✅ FeedbackController 버퍼 호환성 해결된 체크포인트 로딩"""
     
-    # Model size 결정
-    if hasattr(cfg, 'model_size'):
-        model_size = cfg.model_size
-    elif cfg.embed_dim <= 192:
-        model_size = 'tiny'
-    elif cfg.embed_dim <= 256:
-        model_size = 'small'
-    elif cfg.embed_dim <= 384:
-        model_size = 'base'
-    else:
-        model_size = 'large'
-    
-    model_kwargs = {
-        'embed_dim': cfg.embed_dim,
-        'input_size': cfg.input_size,
-        'time_steps': getattr(cfg, 'time_steps', cfg.T),
-        'patch_scales': getattr(cfg, 'patch_scales', [4, 8, 16]),
-        'num_hierarchical_levels': getattr(cfg, 'num_hierarchical_levels', 3),
-        'max_neighbors': getattr(cfg, 'max_neighbors', 16),
-        'tau_mem': getattr(cfg, 'tau_mem', 0.5),
-        'threshold_scale': getattr(cfg, 'threshold_scale', 1.5),
-        'timing_temperature': getattr(cfg, 'timing_temperature', 2.0),
-        'dt': getattr(cfg, 'dt', 1.0),
-        'enable_mapping_trace': getattr(cfg, 'enable_mapping_trace', True)
-    }
-    
-    return create_straw_model(
+    # ✅ Config 호환성: 모든 STRAW 파라미터 지원 (새로운 동적 LI 포함)
+    model = create_straw_model(
         num_classes=cfg.num_classes,
-        model_size=model_size,
-        **model_kwargs
-    )
-
-def load_checkpoint(model, checkpoint_path, device, is_ddp=False):
-    """Load trained model checkpoint with key filtering"""
-    print(f"[INFO] Loading checkpoint from: {checkpoint_path}")
+        model_size=cfg.model_size,
+        input_size=cfg.input_size,
+        time_steps=cfg.time_steps,
+        tau_mem=cfg.tau_mem,
+        threshold_scale=cfg.threshold_scale,
+        dt=cfg.dt,
+        adaptive_threshold=getattr(cfg, 'adaptive_threshold', True),
+        patch_scales=cfg.patch_scales,
+        in_channels=getattr(cfg, 'in_channels', 2),
+        dropout=getattr(cfg, 'dropout', 0.2),
+        surrogate_type=getattr(cfg, 'surrogate_type', 'super_spike'),
+        target_activity=getattr(cfg, 'target_activity', 0.15),
+        # ✅ 새로운 동적 LI 파라미터들 추가
+        competition_strength=getattr(cfg, 'competition_strength', 1.0),
+        interval_beta=getattr(cfg, 'interval_beta', 0.7),
+        sparsity_ratio_range=getattr(cfg, 'sparsity_ratio_range', (0.3, 0.9)),
+        # ❌ 제거된 파라미터들 (backward compatibility)
+        num_neighbors=getattr(cfg, 'num_neighbors', 8),
+        lambda_interval=getattr(cfg, 'lambda_interval', 0.5),
+        kappa_burst=getattr(cfg, 'kappa_burst', 0.3),
+        debug=debug,
+    ).to(device)
     
-    if not os.path.exists(checkpoint_path):
-        raise FileNotFoundError(f"Checkpoint not found: {checkpoint_path}")
-    
-    checkpoint = torch.load(checkpoint_path, map_location=device)
-    
-    # ✅ 체크포인트에서 모델 state_dict 추출
-    if 'model' in checkpoint:
-        state_dict = checkpoint['model']
-    else:
-        state_dict = checkpoint
-    
-    # ✅ 불필요한 키 제거 (total_ops, total_params 등)
-    keys_to_remove = []
-    for key in state_dict.keys():
-        if any(suffix in key for suffix in ['total_ops', 'total_params', 'num_batches_tracked']):
-            keys_to_remove.append(key)
-    
-    for key in keys_to_remove:
-        del state_dict[key]
-    
-    print(f"[INFO] Removed {len(keys_to_remove)} profiling keys from checkpoint")
-    
-    # ✅ 현재 모델과 체크포인트의 키 비교
-    current_model_dict = model.module.state_dict() if is_ddp else model.state_dict()
-    
-    # ✅ 크기가 맞지 않는 키들 처리
-    filtered_state_dict = {}
-    size_mismatches = []
-    
-    for key, value in state_dict.items():
-        if key in current_model_dict:
-            if value.shape == current_model_dict[key].shape:
-                filtered_state_dict[key] = value
-            else:
-                size_mismatches.append(f"{key}: {value.shape} -> {current_model_dict[key].shape}")
-                # 크기가 다르면 현재 모델의 기본값 사용
-                filtered_state_dict[key] = current_model_dict[key]
-        else:
-            print(f"[WARNING] Key {key} not found in current model, skipping...")
-    
-    if size_mismatches:
-        print(f"[WARNING] Found {len(size_mismatches)} size mismatches:")
-        for mismatch in size_mismatches[:5]:  # 처음 5개만 출력
-            print(f"  - {mismatch}")
-        if len(size_mismatches) > 5:
-            print(f"  ... and {len(size_mismatches) - 5} more")
-    
-    # ✅ 안전한 로딩
-    try:
-        if is_ddp:
-            model.module.load_state_dict(filtered_state_dict, strict=False)
-        else:
-            model.load_state_dict(filtered_state_dict, strict=False)
-        
-        print(f"[INFO] Successfully loaded checkpoint with {len(filtered_state_dict)} parameters")
-        
-    except Exception as e:
-        print(f"[ERROR] Failed to load checkpoint: {e}")
-        raise
-    
-    # Extract checkpoint info
-    epoch = checkpoint.get('epoch', 'unknown')
-    best_acc = checkpoint.get('best_acc', 'unknown')
-    
-    print(f"[INFO] Loaded checkpoint from epoch {epoch} with best accuracy {best_acc}")
-    
-    return epoch, best_acc
-
-
-def get_class_names(dataset_type, num_classes):
-    """Get class names for different datasets"""
-    if dataset_type == 'dvs_gesture':
-        return [f'Gesture_{i}' for i in range(num_classes)]
-    elif dataset_type == 'cifar10_dvs' or (dataset_type == 'cifar10' and num_classes == 10):
-        return ['airplane', 'automobile', 'bird', 'cat', 'deer', 
-                'dog', 'frog', 'horse', 'ship', 'truck']
-    elif dataset_type == 'cifar100' and num_classes == 100:
-        return [f'Class_{i}' for i in range(num_classes)]
-    else:
-        return [f'Class_{i}' for i in range(num_classes)]
-
-@torch.no_grad()
-def evaluate_model(model, test_loader, device, cfg, rank=0, neptune_run=None, 
-                  save_predictions=False, visualize=False, output_dir=None, num_samples=None):
-    """Comprehensive model evaluation"""
-    model.eval()
-    
-    # ✅ GPU 메모리 정리 (distributed 환경에서 중요)
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
-    
-    # Metrics tracking
-    all_predictions = []
-    all_targets = []
-    all_probabilities = []
-    batch_times = []
-    total_samples = 0
-    
-    criterion = nn.CrossEntropyLoss()
-    logger = MetricLogger()
-    
+    # 체크포인트 로딩
     if rank == 0:
-        pbar = tqdm(enumerate(test_loader), total=len(test_loader), desc="Testing")
+        print(f"[INFO] Loading checkpoint from {checkpoint_path}")
+    
+    checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
+
+    # 모델 상태 로딩
+    if 'model' in checkpoint:
+        model_state = checkpoint['model']
     else:
-        pbar = enumerate(test_loader)
+        model_state = checkpoint
     
-    # Start timing
-    start_time = time.time()
+    # ✅ FeedbackController ema_activity 버퍼 크기 조정
+    if 'fb.ema_activity' in model_state:
+        expected_size = model_state['fb.ema_activity'].shape
+        if hasattr(model, 'fb') and hasattr(model.fb, 'ema_activity'):
+            if model.fb.ema_activity.shape != expected_size:
+                if rank == 0:
+                    print(f"[INFO] Resizing fb.ema_activity from {model.fb.ema_activity.shape} to {expected_size}")
+                # 버퍼 크기 조정
+                model.fb.ema_activity.resize_(expected_size)
     
+    # ✅ 안전한 state_dict 로딩
     try:
-        for i, (x, y) in pbar:
-            if num_samples is not None and total_samples >= num_samples:
-                break
-                
-            batch_start_time = time.time()
+        model.load_state_dict(model_state, strict=True)
+        if rank == 0:
+            print(f"[INFO] ✅ Model loaded successfully with strict=True")
+    except RuntimeError as e:
+        if "size mismatch" in str(e) and ("ema_activity" in str(e) or "ratio_history" in str(e)):
+            if rank == 0:
+                print(f"[WARNING] ⚠️  Size mismatch detected, loading with strict=False")
+                print(f"[WARNING] Error: {e}")
             
-            x, y = x.to(device, non_blocking=True).float(), y.to(device, non_blocking=True)
-            batch_size = x.shape[0]
+            # ✅ 호환되지 않는 키 제거 후 로딩
+            incompatible_keys = []
+            current_state = model.state_dict()
             
-            # Model inference
-            outputs = model(x)
-            loss = criterion(outputs, y)
+            for key in list(model_state.keys()):
+                if key in current_state:
+                    if model_state[key].shape != current_state[key].shape:
+                        if rank == 0:
+                            print(f"[WARNING] Removing incompatible key: {key} "
+                                  f"(checkpoint: {model_state[key].shape}, model: {current_state[key].shape})")
+                        incompatible_keys.append(key)
+                        del model_state[key]
+                elif "ratio_history" in key:
+                    # 새로운 동적 LI의 ratio_history는 제거
+                    if rank == 0:
+                        print(f"[WARNING] Removing new dynamic LI key: {key}")
+                    del model_state[key]
             
-            # Get predictions and probabilities
-            probabilities = torch.softmax(outputs, dim=1)
-            predictions = outputs.argmax(1)
-            
-            # Store results
-            all_predictions.extend(predictions.cpu().numpy())
-            all_targets.extend(y.cpu().numpy())
-            all_probabilities.extend(probabilities.cpu().numpy())
-            
-            # Calculate accuracy
-            acc1 = (predictions == y).float().mean() * 100.0
-            logger.update(loss=loss.item(), acc1=acc1.item())
-            
-            # Timing
-            batch_time = time.time() - batch_start_time
-            batch_times.append(batch_time)
-            total_samples += batch_size
+            # strict=False로 로딩
+            missing_keys, unexpected_keys = model.load_state_dict(model_state, strict=False)
             
             if rank == 0:
-                pbar.set_postfix(
-                    loss=loss.item(), 
-                    acc=acc1.item(), 
-                    avg_time=f"{np.mean(batch_times):.3f}s"
-                )
-            
-            # Visualization for first batch
-            if visualize and rank == 0 and i == 0:
-                try:
-                    create_test_visualizations(model, x[:2], cfg, output_dir)
-                except Exception as e:
-                    print(f"[WARNING] Test visualization failed: {e}")
-            
-            # ✅ 주기적으로 GPU 메모리 정리
-            if i % 50 == 0 and torch.cuda.is_available():
-                torch.cuda.empty_cache()
+                if missing_keys:
+                    print(f"[WARNING] Missing keys: {missing_keys}")
+                if unexpected_keys:
+                    print(f"[WARNING] Unexpected keys: {unexpected_keys}")
+                print(f"[INFO] ✅ Model loaded successfully with strict=False")
+        else:
+            raise e
     
-    except Exception as e:
-        print(f"[ERROR] Evaluation failed: {e}")
-        raise
+    # DDP 래핑 (분산 환경인 경우)
+    if world_size > 1:
+        model = DDP(model, device_ids=[rank], find_unused_parameters=False)
     
-    # Synchronize results across processes
-    if hasattr(logger, 'synchronize_between_processes'):
+    # 체크포인트 정보 출력
+    if rank == 0:
+        if 'epoch' in checkpoint:
+            print(f"[INFO] Checkpoint epoch: {checkpoint['epoch']}")
+        if 'best_acc' in checkpoint:
+            print(f"[INFO] Checkpoint best accuracy: {checkpoint['best_acc']:.2f}%")
+        
+        print_model_summary(model.module if hasattr(model, 'module') else model)
+    
+    return model, checkpoint
+
+# -----------------------------------------------------------------
+#                       TEST FUNCTION
+# -----------------------------------------------------------------
+
+def test_model(model, criterion, loader, device, cfg, rank=0, save_results=True):
+    """모델 테스트 및 상세 분석 (config와 완벽 호환)"""
+    model.eval()
+    logger = MetricLogger()
+    
+    all_predictions = []
+    all_labels = []
+    all_logits = []
+    
+    pbar = tqdm(loader, desc="Testing", disable=rank != 0)
+    
+    with torch.no_grad():
+        for i, (x, y) in enumerate(pbar):
+            x, y = x.to(device, non_blocking=True).float(), y.to(device, non_blocking=True)
+            
+            # 모델 추론
+            if hasattr(model, "module"): 
+                logits, sp_info = model.module.forward_with_info(x)
+            else:
+                logits, sp_info = model.forward_with_info(x)
+
+            # 손실 계산
+            loss = criterion(logits, y, spike_info=sp_info)
+            
+            # SpikingJelly 네트워크 리셋
+            if SPIKINGJELLY_FUNCTIONAL_AVAILABLE:
+                functional.reset_net(model)
+            
+            # 예측과 라벨 수집
+            predictions = logits.argmax(dim=1)
+            all_predictions.extend(predictions.cpu().numpy())
+            all_labels.extend(y.cpu().numpy())
+            all_logits.extend(logits.cpu().numpy())
+            
+            # 정확도 계산
+            acc1 = (predictions == y).float().mean() * 100
+            logger.update(loss=loss.item(), acc1=acc1.item())
+            
+            pbar.set_postfix(
+                loss=f"{logger.loss.global_avg:.3f}", 
+                acc=f"{logger.acc1.global_avg:.1f}%"
+            )
+
+    # 분산 환경에서 메트릭 동기화
+    if dist.is_initialized():
         logger.synchronize_between_processes()
     
-    total_time = time.time() - start_time
-    
-    # Convert to numpy arrays
-    all_predictions = np.array(all_predictions)
-    all_targets = np.array(all_targets)
-    all_probabilities = np.array(all_probabilities)
-    
-    # Calculate detailed metrics (only on rank 0)
+    # 상세 분석 (rank 0에서만)
     if rank == 0:
-        results = calculate_detailed_metrics(
-            all_predictions, all_targets, all_probabilities, cfg, 
-            total_time, batch_times, total_samples
-        )
+        import numpy as np
+        all_predictions = np.array(all_predictions)
+        all_labels = np.array(all_labels)
+        all_logits = np.array(all_logits)
         
-        # Save results
-        if output_dir:
-            save_test_results(
-                results, all_predictions, all_targets, all_probabilities,
-                cfg, output_dir, save_predictions
+        # 기본 통계
+        total_samples = len(all_labels)
+        correct_predictions = (all_predictions == all_labels).sum()
+        final_accuracy = correct_predictions / total_samples * 100
+        
+        print(f"\n{'='*60}")
+        print(f"                    TEST RESULTS")
+        print(f"{'='*60}")
+        print(f"Total samples: {total_samples}")
+        print(f"Correct predictions: {correct_predictions}")
+        print(f"Final accuracy: {final_accuracy:.2f}%")
+        print(f"Average loss: {logger.loss.global_avg:.4f}")
+        
+        # 클래스별 분석
+        unique_labels = np.unique(all_labels)
+        print(f"\nClass distribution:")
+        for label in unique_labels:
+            count = (all_labels == label).sum()
+            acc = (all_predictions[all_labels == label] == label).mean() * 100
+            print(f"  Class {label}: {count} samples, {acc:.1f}% accuracy")
+        
+        # ✅ Config 호환성: test 설정 지원
+        test_config = getattr(cfg, 'test', {})
+        save_predictions = test_config.get('save_predictions', save_results)
+        
+        # 혼동 행렬 및 분류 리포트 (sklearn 사용 가능한 경우)
+        if SKLEARN_AVAILABLE and save_predictions:
+            try:
+                # 클래스 이름 설정
+                class_names = getattr(cfg, 'class_names', [f"Class_{i}" for i in unique_labels])
+                if len(class_names) < len(unique_labels):
+                    class_names = [f"Class_{i}" for i in unique_labels]
+                
+                # 분류 리포트
+                report = classification_report(
+                    all_labels, 
+                    all_predictions, 
+                    target_names=class_names[:len(unique_labels)],
+                    digits=3
+                )
+                print(f"\nClassification Report:")
+                print(report)
+                
+                # 혼동 행렬 시각화
+                cm = confusion_matrix(all_labels, all_predictions)
+                plt.figure(figsize=(12, 10))
+                sns.heatmap(
+                    cm, 
+                    annot=True, 
+                    fmt='d', 
+                    cmap='Blues',
+                    xticklabels=class_names[:len(unique_labels)],
+                    yticklabels=class_names[:len(unique_labels)]
+                )
+                plt.title('Confusion Matrix')
+                plt.ylabel('True Label')
+                plt.xlabel('Predicted Label')
+                plt.xticks(rotation=45)
+                plt.yticks(rotation=0)
+                
+                # ✅ Config 호환성: 출력 디렉토리 설정
+                results_dir = cfg.output_dir
+                os.makedirs(results_dir, exist_ok=True)
+                
+                plt.savefig(os.path.join(results_dir, 'confusion_matrix.png'), 
+                           dpi=300, bbox_inches='tight')
+                plt.close()
+                
+                # 결과를 텍스트 파일로 저장
+                with open(os.path.join(results_dir, 'test_results.txt'), 'w') as f:
+                    f.write(f"Test Results\n")
+                    f.write(f"{'='*50}\n")
+                    f.write(f"Dataset: {getattr(cfg, 'dataset', 'Unknown')}\n")
+                    f.write(f"Model: {cfg.model_size} (embed_dim={cfg.embed_dim})\n")
+                    f.write(f"Total samples: {total_samples}\n")
+                    f.write(f"Final accuracy: {final_accuracy:.2f}%\n")
+                    f.write(f"Average loss: {logger.loss.global_avg:.4f}\n\n")
+                    f.write("Classification Report:\n")
+                    f.write(report)
+                    f.write(f"\n\nClass Distribution:\n")
+                    for label in unique_labels:
+                        count = (all_labels == label).sum()
+                        acc = (all_predictions[all_labels == label] == label).mean() * 100
+                        class_name = class_names[label] if label < len(class_names) else f"Class_{label}"
+                        f.write(f"  {class_name}: {count} samples, {acc:.1f}% accuracy\n")
+                
+                # ✅ 추가 분석 결과 저장 (config 옵션에 따라)
+                if test_config.get('save_logits', False):
+                    np.save(os.path.join(results_dir, 'test_logits.npy'), all_logits)
+                    print(f"[INFO] Test logits saved to {results_dir}/test_logits.npy")
+                
+                if test_config.get('save_embeddings', False):
+                    print(f"[INFO] Embedding extraction not implemented yet")
+                
+                print(f"\n[INFO] Results saved to {results_dir}")
+                
+            except Exception as e:
+                print(f"[WARNING] Failed to generate detailed analysis: {e}")
+    
+    return logger.loss.global_avg, logger.acc1.global_avg, all_predictions, all_labels
+
+# -----------------------------------------------------------------
+#                       TTA (Test Time Augmentation)
+# -----------------------------------------------------------------
+
+def test_with_tta(model, criterion, loader, device, cfg, rank=0):
+    """✅ TTA를 적용한 테스트 (config 설정에 따라)"""
+    test_config = getattr(cfg, 'test', {})
+    tta_config = test_config.get('tta', {})
+    
+    if not tta_config.get('enabled', False):
+        return test_model(model, criterion, loader, device, cfg, rank)
+    
+    if rank == 0:
+        print(f"[INFO] 🔄 Running Test Time Augmentation (TTA)")
+    
+    model.eval()
+    logger = MetricLogger()
+    
+    all_predictions = []
+    all_labels = []
+    all_logits = []
+    
+    # TTA 설정
+    use_hflip = tta_config.get('horizontal_flip', False)
+    rotations = tta_config.get('rotations', [0])
+    scales = tta_config.get('scales', [1.0])
+    
+    pbar = tqdm(loader, desc="Testing with TTA", disable=rank != 0)
+    
+    with torch.no_grad():
+        for i, (x, y) in enumerate(pbar):
+            x, y = x.to(device, non_blocking=True).float(), y.to(device, non_blocking=True)
+            
+            batch_logits = []
+            
+            # TTA 변형들 적용
+            for scale in scales:
+                for rotation in rotations:
+                    for hflip in ([False, True] if use_hflip else [False]):
+                        x_aug = x.clone()
+                        
+                        # 수평 뒤집기
+                        if hflip:
+                            x_aug = torch.flip(x_aug, dims=[-1])
+                        
+                        # 회전 (90도 단위)
+                        if rotation != 0:
+                            k = rotation // 90
+                            x_aug = torch.rot90(x_aug, k=k, dims=[-2, -1])
+                        
+                        # 스케일링 (간단한 resize)
+                        if scale != 1.0:
+                            B, T, C, H, W = x_aug.shape
+                            new_H, new_W = int(H * scale), int(W * scale)
+                            x_aug = x_aug.view(B*T*C, H, W).unsqueeze(1)
+                            x_aug = F.interpolate(x_aug, size=(new_H, new_W), mode='bilinear', align_corners=False)
+                            x_aug = x_aug.squeeze(1).view(B, T, C, new_H, new_W)
+                            
+                            # 원래 크기로 crop/pad
+                            if new_H > H or new_W > W:
+                                # Center crop
+                                start_h = (new_H - H) // 2
+                                start_w = (new_W - W) // 2
+                                x_aug = x_aug[:, :, :, start_h:start_h+H, start_w:start_w+W]
+                            elif new_H < H or new_W < W:
+                                # Zero pad
+                                pad_h = (H - new_H) // 2
+                                pad_w = (W - new_W) // 2
+                                x_aug = F.pad(x_aug, (pad_w, W-new_W-pad_w, pad_h, H-new_H-pad_h))
+                        
+                        # 모델 추론
+                        if hasattr(model, "module"):
+                            logits, _ = model.module.forward_with_info(x_aug)
+                        else:
+                            logits, _ = model.forward_with_info(x_aug)
+                        
+                        batch_logits.append(logits)
+                        
+                        # SpikingJelly 네트워크 리셋
+                        if SPIKINGJELLY_FUNCTIONAL_AVAILABLE:
+                            functional.reset_net(model)
+            
+            # TTA 결과 평균
+            avg_logits = torch.stack(batch_logits).mean(dim=0)
+            
+            # 손실 계산
+            loss = criterion(avg_logits, y, spike_info=None)
+            
+            # 예측과 라벨 수집
+            predictions = avg_logits.argmax(dim=1)
+            all_predictions.extend(predictions.cpu().numpy())
+            all_labels.extend(y.cpu().numpy())
+            all_logits.extend(avg_logits.cpu().numpy())
+            
+            # 정확도 계산
+            acc1 = (predictions == y).float().mean() * 100
+            logger.update(loss=loss.item(), acc1=acc1.item())
+            
+            pbar.set_postfix(
+                loss=f"{logger.loss.global_avg:.3f}", 
+                acc=f"{logger.acc1.global_avg:.1f}%"
             )
-        
-        # Neptune logging
-        if neptune_run is not None:
-            log_to_neptune(neptune_run, results)
-        
-        return results
-    
-    return None
 
-def calculate_detailed_metrics(predictions, targets, probabilities, cfg, 
-                              total_time, batch_times, total_samples):
-    """Calculate comprehensive evaluation metrics"""
+    if rank == 0:
+        print(f"[INFO] ✅ TTA completed with {len(scales) * len(rotations) * (2 if use_hflip else 1)} augmentations per sample")
     
-    # Basic metrics
-    accuracy = accuracy_score(targets, predictions) * 100
+    # 분산 환경에서 메트릭 동기화
+    if dist.is_initialized():
+        logger.synchronize_between_processes()
     
-    # Class names
-    class_names = get_class_names(cfg.dataset_type, cfg.num_classes)
-    
-    # Classification report
-    report = classification_report(
-        targets, predictions, 
-        target_names=class_names, 
-        output_dict=True, 
-        zero_division=0
-    )
-    
-    # Confusion matrix
-    cm = confusion_matrix(targets, predictions)
-    
-    # Per-class accuracy
-    per_class_acc = cm.diagonal() / cm.sum(axis=1) * 100
-    per_class_acc = np.nan_to_num(per_class_acc, nan=0.0)
-    
-    # Timing metrics
-    avg_batch_time = np.mean(batch_times)
-    throughput = total_samples / total_time  # samples/second
-    avg_inference_time = avg_batch_time / max(len(targets), 1) * 1000  # ms per sample
-    
-    # Top-k accuracy (if applicable)
-    top5_acc = 0
-    if cfg.num_classes >= 5:
-        top5_predictions = np.argsort(probabilities, axis=1)[:, -5:]
-        top5_acc = np.mean([target in pred for target, pred in zip(targets, top5_predictions)]) * 100
-    
-    results = {
-        'accuracy': accuracy,
-        'top5_accuracy': top5_acc,
-        'classification_report': report,
-        'confusion_matrix': cm,
-        'per_class_accuracy': per_class_acc,
-        'class_names': class_names,
-        'timing': {
-            'total_time': total_time,
-            'avg_batch_time': avg_batch_time,
-            'throughput_samples_per_sec': throughput,
-            'avg_inference_time_ms': avg_inference_time,
-            'total_samples': total_samples
-        },
-        'dataset_info': {
-            'dataset_type': cfg.dataset_type,
-            'num_classes': cfg.num_classes,
-            'num_samples': len(targets)
-        }
-    }
-    
-    return results
+    return logger.loss.global_avg, logger.acc1.global_avg, all_predictions, all_labels
 
-def save_test_results(results, predictions, targets, probabilities, cfg, output_dir, save_predictions):
-    """Save comprehensive test results"""
-    os.makedirs(output_dir, exist_ok=True)
-    
-    # Save main results
-    results_summary = {
-        'accuracy': float(results['accuracy']),
-        'top5_accuracy': float(results['top5_accuracy']),
-        'timing': results['timing'],
-        'dataset_info': results['dataset_info'],
-        'per_class_accuracy': {
-            name: float(acc) for name, acc in zip(results['class_names'], results['per_class_accuracy'])
-        }
-    }
-    
-    with open(os.path.join(output_dir, 'test_results.json'), 'w') as f:
-        json.dump(results_summary, f, indent=2)
-    
-    # Save classification report
-    with open(os.path.join(output_dir, 'classification_report.json'), 'w') as f:
-        json.dump(results['classification_report'], f, indent=2)
-    
-    # Save confusion matrix plot
-    plt.figure(figsize=(12, 10))
-    sns.heatmap(
-        results['confusion_matrix'], 
-        annot=True, 
-        fmt='d', 
-        cmap='Blues',
-        xticklabels=results['class_names'],
-        yticklabels=results['class_names']
-    )
-    plt.title(f'Confusion Matrix - {cfg.dataset_type.upper()}')
-    plt.xlabel('Predicted')
-    plt.ylabel('Actual')
-    plt.tight_layout()
-    plt.savefig(os.path.join(output_dir, 'confusion_matrix.png'), dpi=300, bbox_inches='tight')
-    plt.close()
-    
-    # Save per-class accuracy plot
-    plt.figure(figsize=(12, 6))
-    bars = plt.bar(range(len(results['class_names'])), results['per_class_accuracy'])
-    plt.xlabel('Classes')
-    plt.ylabel('Accuracy (%)')
-    plt.title(f'Per-Class Accuracy - {cfg.dataset_type.upper()}')
-    plt.xticks(range(len(results['class_names'])), results['class_names'], rotation=45)
-    
-    # Color bars based on performance
-    for i, bar in enumerate(bars):
-        acc = results['per_class_accuracy'][i]
-        if acc >= 90:
-            bar.set_color('green')
-        elif acc >= 70:
-            bar.set_color('orange')
-        else:
-            bar.set_color('red')
-    
-    plt.grid(axis='y', alpha=0.3)
-    plt.tight_layout()
-    plt.savefig(os.path.join(output_dir, 'per_class_accuracy.png'), dpi=300, bbox_inches='tight')
-    plt.close()
-    
-    # Save individual predictions if requested
-    if save_predictions:
-        predictions_data = {
-            'predictions': predictions.tolist(),
-            'targets': targets.tolist(),
-            'probabilities': probabilities.tolist(),
-            'class_names': results['class_names']
-        }
-        
-        with open(os.path.join(output_dir, 'predictions.json'), 'w') as f:
-            json.dump(predictions_data, f, indent=2)
-    
-    print(f"[INFO] Test results saved to: {output_dir}")
+# -----------------------------------------------------------------
+#                           MAIN
+# -----------------------------------------------------------------
 
-def create_test_visualizations(model, x, cfg, output_dir):
-    """Create test-specific visualizations"""
-    if output_dir is None:
-        return
-        
-    viz_dir = os.path.join(output_dir, 'test_visualizations')
-    os.makedirs(viz_dir, exist_ok=True)
-    
-    try:
-        # DDP 모델에서 원본 모델 추출
-        straw_model = model.module if hasattr(model, 'module') else model
-        
-        # 기본 분석 대시보드
-        create_analysis_dashboard(
-            straw_model, x, 
-            save_dir=os.path.join(viz_dir, 'test_dashboard'),
-            create_individual_plots=True
-        )
-        
-        print(f"[INFO] Test visualizations saved to: {viz_dir}")
-        
-    except Exception as e:
-        print(f"[WARNING] Test visualization failed: {e}")
-
-def log_to_neptune(neptune_run, results):
-    """Log test results to Neptune"""
-    try:
-        neptune_run["test/accuracy"] = results['accuracy']
-        neptune_run["test/top5_accuracy"] = results['top5_accuracy']
-        neptune_run["test/throughput"] = results['timing']['throughput_samples_per_sec']
-        neptune_run["test/avg_inference_time_ms"] = results['timing']['avg_inference_time_ms']
-        
-        # Per-class accuracy
-        for i, (name, acc) in enumerate(zip(results['class_names'], results['per_class_accuracy'])):
-            neptune_run[f"test/per_class_accuracy/{name}"] = acc
-        
-        # Classification metrics
-        for class_name, metrics in results['classification_report'].items():
-            if isinstance(metrics, dict) and 'f1-score' in metrics:
-                neptune_run[f"test/f1_score/{class_name}"] = metrics['f1-score']
-        
-    except Exception as e:
-        print(f"[WARNING] Neptune logging failed: {e}")
-
-def print_results_summary(results):
-    """Print comprehensive results summary"""
-    print("\n" + "="*80)
-    print("🎯 STRAW MODEL TEST RESULTS SUMMARY")
-    print("="*80)
-    
-    print(f"\n📊 Overall Performance:")
-    print(f"   • Test Accuracy: {results['accuracy']:.2f}%")
-    if results['top5_accuracy'] > 0:
-        print(f"   • Top-5 Accuracy: {results['top5_accuracy']:.2f}%")
-    
-    print(f"\n⚡ Performance Metrics:")
-    timing = results['timing']
-    print(f"   • Total Test Time: {timing['total_time']:.2f} seconds")
-    print(f"   • Throughput: {timing['throughput_samples_per_sec']:.1f} samples/sec")
-    print(f"   • Avg Inference Time: {timing['avg_inference_time_ms']:.2f} ms/sample")
-    print(f"   • Total Samples: {timing['total_samples']:,}")
-    
-    print(f"\n📈 Per-Class Performance (Top 5 Best):")
-    class_acc_pairs = list(zip(results['class_names'], results['per_class_accuracy']))
-    top_classes = sorted(class_acc_pairs, key=lambda x: x[1], reverse=True)[:5]
-    
-    for name, acc in top_classes:
-        print(f"   • {name}: {acc:.2f}%")
-    
-    print(f"\n📉 Per-Class Performance (Bottom 5):")
-    bottom_classes = sorted(class_acc_pairs, key=lambda x: x[1])[:5]
-    
-    for name, acc in bottom_classes:
-        print(f"   • {name}: {acc:.2f}%")
-    
-    print(f"\n🎛️  Dataset Information:")
-    dataset_info = results['dataset_info']
-    print(f"   • Dataset Type: {dataset_info['dataset_type']}")
-    print(f"   • Number of Classes: {dataset_info['num_classes']}")
-    print(f"   • Test Samples: {dataset_info['num_samples']:,}")
-    
-    print("="*80)
+def parse_args():
+    p = argparse.ArgumentParser("STRAW-Test")
+    p.add_argument("--cfg", type=str, required=True, help="Path to config file")
+    p.add_argument("--checkpoint", type=str, required=True, help="Path to model checkpoint")
+    p.add_argument("--output_dir", type=str, help="Override output directory")
+    p.add_argument("--debug", action="store_true", help="Enable debug mode")
+    p.add_argument("--visualize", action="store_true", help="Generate visualizations")
+    p.add_argument("--tta", action="store_true", help="Enable Test Time Augmentation")
+    p.add_argument("--local_rank", type=int, default=0, help="Local rank for DDP")
+    args, _ = p.parse_known_args()
+    return args
 
 def main():
-    # Parse arguments
+    """✅ FeedbackController 호환성 해결된 메인 테스트 함수"""
     args = parse_args()
     
-    # Load configuration
+    # Config 로딩
     cfg = load_config(args.cfg)
     
-    # ✅ Config 기반 설정 적용 (command line이 override)
-    # Output directory
-    output_dir = args.output_dir or getattr(cfg, 'test_output_dir', 'test_results')
-    
-    # Batch size
-    batch_size = args.batch_size or getattr(cfg, 'test_batch_size', cfg.batch_size)
-    
-    # Visualization
-    visualize = args.visualize or getattr(cfg, 'test_visualize', False)
-    
-    # Save predictions
-    save_predictions = args.save_predictions or getattr(cfg, 'test_save_predictions', False)
-    
-    # Number of samples
-    num_samples = args.num_samples or getattr(cfg, 'test_num_samples', None)
-    
-    # Print banner
-    print_test_banner()
-    
-    # DDP setup
-    rank = 0
-    world_size = 1
-    local_rank = None
-    
-    if args.ddp:
-        local_rank = ddp_setup()
-        rank, world_size = dist.get_rank(), dist.get_world_size()
-        device = torch.device(f"cuda:{local_rank}")
+    # ✅ Config 호환성: 출력 디렉토리 우선순위 설정
+    if args.output_dir:
+        cfg.output_dir = args.output_dir
+    elif hasattr(cfg, 'test') and 'output_dir' in cfg.test:
+        cfg.output_dir = cfg.test['output_dir']
     else:
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        cfg.output_dir = getattr(cfg, 'output_dir', './test_results')
     
-    # Time steps configuration (same as train.py)
-    if hasattr(cfg, 'T_train'):
-        cfg.T = cfg.T_train
-    if not hasattr(cfg, 'time_steps'):
-        cfg.time_steps = cfg.T
+    os.makedirs(cfg.output_dir, exist_ok=True)
     
-    if rank == 0:
-        print(f"[INFO] Testing on device: {device}")
-        print(f"[INFO] Dataset: {cfg.dataset_type}")
-        print(f"[INFO] Checkpoint: {args.checkpoint}")
-        print(f"[INFO] Output directory: {output_dir}")
-        print(f"[INFO] Batch size: {batch_size}")
-        print(f"[INFO] Visualize: {visualize}")
-        print(f"[INFO] Save predictions: {save_predictions}")
-        if num_samples:
-            print(f"[INFO] Sample limit: {num_samples}")
-    
-    # Setup Neptune
-    neptune_run = setup_neptune_test(cfg, rank, args.checkpoint)
-    
-    # Create test data loader
-    test_loader, test_sampler = get_test_loader(
-        cfg, distributed=args.ddp, rank=rank, world_size=world_size, 
-        batch_size=batch_size
+    # ✅ Config 호환성: 시각화 설정 우선순위
+    should_visualize = (
+        args.visualize or 
+        (hasattr(cfg, 'test') and cfg.test.get('visualize', False)) or 
+        getattr(cfg, 'visualize', False)
     )
     
-    # Create model (same as train.py)
-    model = create_model(cfg).to(device)
+    # ✅ TTA 설정
+    use_tta = (
+        args.tta or
+        (hasattr(cfg, 'test') and cfg.test.get('tta', {}).get('enabled', False))
+    )
     
-    # ✅ 수정: DDP 래핑 전에 체크포인트 로딩 (is_ddp=False)
-    epoch, best_acc = load_checkpoint(model, args.checkpoint, device, is_ddp=False)
+    # 분산 환경 설정
+    is_distributed, rank, world_size, local_rank = setup_distributed()
+    device = torch.device(f"cuda:{local_rank}" if torch.cuda.is_available() else "cpu")
     
-    # ✅ 수정: DDP 래핑은 체크포인트 로딩 후에
-    if args.ddp:
-        model = nn.SyncBatchNorm.convert_sync_batchnorm(model)
-        model = DDP(
-            model, 
-            device_ids=[local_rank], 
-            find_unused_parameters=True,
-            broadcast_buffers=False,
-            bucket_cap_mb=25  # ✅ 메모리 최적화
-        )
-    
-    # Model info
-    if rank == 0:
-        total_params = sum(p.numel() for p in model.parameters())
-        print(f"[INFO] Model parameters: {total_params:,}")
-        print(f"[INFO] Loaded from epoch: {epoch}")
-        print(f"[INFO] Training best accuracy: {best_acc}")
-    
-    # Create output directory
-    if rank == 0:
-        os.makedirs(output_dir, exist_ok=True)
-    
-    # ✅ DDP 동기화
-    if args.ddp:
-        dist.barrier()
-    
-    # Run evaluation
-    if rank == 0:
-        print(f"\n🚀 Starting model evaluation...")
+    # 시드 설정 (재현성)
+    seed = getattr(cfg, 'seed', 42)
+    torch.manual_seed(seed + rank)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed(seed + rank)
     
     try:
-        results = evaluate_model(
-            model=model,
-            test_loader=test_loader,
-            device=device,
-            cfg=cfg,
-            rank=rank,
-            neptune_run=neptune_run,
-            save_predictions=save_predictions,
-            visualize=visualize,
-            output_dir=output_dir,
-            num_samples=num_samples
+        # 체크포인트가 존재하는지 확인
+        if not os.path.exists(args.checkpoint):
+            raise FileNotFoundError(f"Checkpoint not found: {args.checkpoint}")
+        
+        # 모델 로딩
+        model, checkpoint = load_model_from_checkpoint(
+            cfg, args.checkpoint, device, rank, world_size, debug=args.debug
         )
         
-        # Print results summary (rank 0 only)
-        if rank == 0 and results is not None:
-            print_results_summary(results)
+        # 테스트 데이터로더
+        test_loader = build_test_loader(
+            cfg, distributed=is_distributed, rank=rank, world_size=world_size
+        )
         
+        # 손실 함수 (config에서 선택)
+        criterion = build_criterion(cfg)
+        
+        # 테스트 실행
+        if use_tta:
+            test_loss, test_acc, predictions, labels = test_with_tta(
+                model, criterion, test_loader, device, cfg, rank
+            )
+        else:
+            test_loss, test_acc, predictions, labels = test_model(
+                model, criterion, test_loader, device, cfg, rank, save_results=True
+            )
+        
+        # 시각화 (요청된 경우)
+        if should_visualize and rank == 0:
+            try:
+                sample_data = next(iter(test_loader))[0][:1].to(device).float()
+                print(f"[INFO] 🎨 Generating test visualizations")
+                comprehensive_snn_visualization(
+                    model, sample_data, "test", cfg.output_dir, rank
+                )
+                print(f"[INFO] ✅ Visualization completed")
+            except Exception as e:
+                print(f"[WARNING] ⚠️  Visualization failed: {e}")
+        
+        if rank == 0:
+            print(f"\n{'='*60}")
+            print(f"TEST COMPLETED")
+            print(f"Final Test Accuracy: {test_acc:.2f}%")
+            print(f"Final Test Loss: {test_loss:.4f}")
+            if use_tta:
+                print(f"Test Time Augmentation: ✅ Enabled")
+            print(f"Results saved to: {cfg.output_dir}")
+            print(f"{'='*60}")
+    
     except Exception as e:
-        print(f"[ERROR] Evaluation failed: {e}")
+        if rank == 0:
+            print(f"[ERROR] Testing failed: {e}")
         raise
     finally:
-        # ✅ 안전한 정리
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
-        
-        # Neptune cleanup
-        if neptune_run is not None and rank == 0:
-            try:
-                neptune_run["status"] = "completed"
-                neptune_run.stop()
-                print(f"🌊 Neptune test run completed")
-            except Exception as e:
-                print(f"[WARNING] Neptune cleanup failed: {e}")
-        
-        # DDP cleanup
-        if args.ddp:
-            try:
-                cleanup()
-            except Exception as e:
-                print(f"[WARNING] DDP cleanup failed: {e}")
-    
-    if rank == 0:
-        print(f"\n✅ Testing completed successfully!")
-        print(f"📁 Results saved to: {output_dir}")
+        # 정리
+        if is_distributed:
+            cleanup_distributed()
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -1,0 +1,79 @@
+# ==========================================================
+#  SPARTAFormer - CIFAR10-DVS Training Config
+#  For fair comparison with original Spikformer
+# ==========================================================
+
+# ─────────────────── Dataset ──────────────────────────────
+dataset_name     : cifar10_dvs                      # train.py에서 인식하는 이름
+data_path        : /mnt/server7_hard3/snn_team/cifar10dvs
+output_dir       : outputs/sparta_former_cifar10dvs
+
+# ─────────────────── Model (SPARTAFormer) ─────────────────
+model_type       : sparta_former
+embed_dim        : 256
+depth            : 2
+num_heads        : 16                               # Spikformer 원본과 동일
+
+# PLIF 활성화 (learnable tau)
+use_plif         : true
+
+# Temporal Attention (learnable)
+temporal_attention:
+  timing_weight    : 0.4
+  interval_weight  : 0.3
+  firing_weight    : 0.3
+  bias_scale       : 1.0
+  learnable_weights: true
+  attention_mode   : gating              # 'bias', 'gating', or 'spike_driven'
+
+# ─────────────────── Input ────────────────────────────────
+input_size       : 128
+in_channels      : 2                                # DVS polarity
+num_classes      : 10                               # CIFAR10-DVS classes
+time_steps       : 16
+
+# ─────────────────── Training ─────────────────────────────
+epochs           : 200
+batch_size       : 16
+lr               : 1.0e-3                           # Spikformer와 동일
+weight_decay     : 6.0e-2                           # Spikformer와 동일
+grad_clip        : 1.0
+dropout          : 0.1
+amp              : true
+
+# ─────────────────── SNN ──────────────────────────────────
+tau_mem          : 2.0
+threshold_scale  : 0.2
+surrogate_type   : super_spike
+
+# ─────────────────── Loss ─────────────────────────────────
+loss_type        : crossentropy
+loss:
+  label_smoothing: 0.1
+
+# ─────────────────── Scheduler ────────────────────────────
+scheduler        : cosine
+warmup_epochs    : 10
+min_lr           : 1.0e-6
+
+# ─────────────────── Data Augmentation ────────────────────
+data_aug:
+  enabled        : true
+  safe_spatial:
+    horizontal_flip: 0.5
+  nda_geometric:
+    enabled      : true
+    roll_range   : [-8, 8]
+    rotation_degrees: 15
+
+# ─────────────────── System ───────────────────────────────
+num_workers      : 8
+pin_memory       : true
+seed             : 42
+validation_split : 0.2
+
+# ─────────────────── Experiment ───────────────────────────
+experiment:
+  name           : "SPARTAFormer_CIFAR10DVS"
+  baseline       : "spikformer"
+  description    : "SPARTAFormer on CIFAR10-DVS for Spikformer comparison"

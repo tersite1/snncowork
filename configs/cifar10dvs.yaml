@@ -1,101 +1,150 @@
-# ========================================
-# STRAW Model Configuration - CIFAR10-DVS
-# ========================================
+# ==========================================================
+#  STRAW v2 – CIFAR10-DVS RTX 3090 1GPU 최적화 Config
+# ==========================================================
 
-# ---------- System / DDP ----------
-device: cuda
-distributed: true
-sync_bn: true
-num_workers: 4
-seed: 42
+# ─────────────────── 데이터 & 경로 ───────────────────
+dataset          : cifar10_dvs
+data_path        : /mnt/server7_hard3/jaden/V5_STRAW/data/cifar10dvs_extracted
+output_dir       : outputs/0727_cifar10dvs_homogeneous
 
-# ---------- Dataset ----------
-dataset_type: cifar10_dvs  # ← 변경: dvs_gesture → cifar10_dvs
-data_path: /path/to/CIFAR10-DVS  # ← 사용자의 실제 경로로 변경
-encoding: direct  # 'direct', 'rate', 'temporal'
+# ─────────────────── 모델 선택 (메모리 최적화) ───────────────────
+model_size       : base
+embed_dim        : 256        # ✅ 384 → 256 (메모리 절약)
+patch_scales     : [4, 8, 16]       # ✅ [4, 8, 12] → [4, 8] (320개 토큰)
+norm_type        : batch                          # batch | syncbatch | group
 
-# ---------- Model Architecture ----------
-model: STRAW
-model_size: large  # 'tiny', 'small', 'base', 'large'
-embed_dim: 512
-input_size: 128    # ← 동일: 128x128 해상도
-num_classes: 10    # ← 변경: 11 → 10 (CIFAR-10 클래스)
-time_steps: 12     # ← 변경: 16 → 12 (CIFAR10-DVS 최적값)
-T: 12              # ← 동일하게 변경
-T_train: 12        # ← 동일하게 변경
-dt: 0.083
+# ─────────────────── 입력 & 태스크 ───────────────────
+input_size       : 128
+in_channels      : 2
+num_classes      : 10
+time_steps       : 32
 
-# STRAW-specific parameters
-patch_scales: [4, 8, 16]
-num_hierarchical_levels: 4 
-max_neighbors: 20
-tau_mem: 0.5
-threshold_scale: 1.5
-timing_temperature: 2.0
-enable_mapping_trace: true
+# ─────────────────── 훈련 하이퍼파라미터 (1GPU 최적화) ─────────────
+epochs           : 350
+batch_size       : 8                             # DVS Gesture 권장
+lr               : 1.0e-4
+weight_decay     : 5.0e-5
+grad_clip        : 0.1
+dropout          : 0.1
+amp              : false
 
-# SNAP (Spiking Neural Adaptive Patches) parameters
-snap_adaptive_mode: per_scale
-snap_init_radius: 2.0
-snap_min_radius: 0.5
-snap_max_radius: 8.0
+# ─────────────────── SNN / LIF 파라미터 ─────────────
+tau_mem          : 1.5                            # DVS Gesture 권장
+threshold_scale  : 0.1
+dt               : 1.0
+adaptive_threshold: true
+target_activity  : 0.25                         # DVS Gesture 최적
+surrogate_type   : super_spike
 
-# ---------- Training Schedule ----------
-epochs: 300        # ← 변경: 500 → 300 (CIFAR10-DVS는 더 빠르게 수렴)
-batch_size: 32     # ← 변경: 64 → 32 (안정성)
-amp: true
-grad_clip: 1.0
-gradient_accumulation_steps: 2  # ← 변경: 1 → 2 (effective batch size 64 유지)
+competition_strength : 0.8
+num_neighbors        : 9
+lambda_interval      : 0.5
+kappa_burst          : 0.3
+sparse_ratio         : 0.75
 
-# ---------- Optimizer & LR ----------
-optimizer: adam
-lr: 2e-4           # ← 변경: 3e-4 → 2e-4 (약간 낮춤)
-weight_decay: 1e-4
+# ─────────────────── 손실 함수 ─────────────────────────
+loss_type        : crossentropy
+loss:
+  label_smoothing: 0.1 
 
-# ---------- LR Scheduler ----------
-scheduler: cosine
-min_lr: 1e-6
-step_size: 30
-gamma: 0.1
-patience: 10
+# ─────────────────── 스케줄러 설정 ───────────────────
+scheduler         : cosine
+min_lr            : 5.0e-6
 
-# ---------- Regularization ----------
-label_smoothing: 0.1
-
-# ---------- Early Stopping ----------
-early_stopping: false
-early_stopping_patience: 15
-
-# ---------- Class Imbalance ----------
-use_class_weights: false  # ← 변경: true → false (CIFAR10-DVS는 균등분포)
-class_weight_method: balanced
-max_sample_batches: 10
-
-# ---------- Data Augmentation ----------
+# ─────────────────── DVS Gesture 전용 NDA 증강 ────────
 data_aug:
-  strong: false
+  enabled        : true
+  
+  safe_spatial:
+    horizontal_flip: 0.5                   # CIFAR10-DVS 강화
+    prob_threshold : 0.25                  # 더 높은 확률
+  
+  conservative_zoom:
+    enabled      : true
+    scale_range  : [0.85, 1.15]           # 더 넓은 스케일링
+    prob         : 0.4                     # 더 높은 확률
+  
+  nda_geometric:
+    enabled      : true
+    roll_range   : [-8, 8]                # 더 강한 변환
+    rotation_degrees: 35                   # 더 큰 회전
+    shear_range  : [-30, 30]              # 더 강한 shear
+  
+  nda_advanced:
+    enabled      : true
+    cutout:
+      enabled    : true
+      length     : 28                      # 더 큰 cutout
+      prob       : 0.5                     # 더 높은 확률
+    cutmix:
+      enabled    : true
+      alpha      : 0.5                     # 더 강한 mixing
+      prob       : 0.6                     # 더 높은 확률
 
-# ---------- Checkpointing & Resume ----------
-output_dir: outputs/cifar10_dvs_straw
-resume: null
-save_interval: 10
-print_freq: 50
 
-# ---------- Visualization & Debugging ----------
-visualize: true
-viz_freq: 10
-snap_viz_freq: 5
+# ─────────────────── 시스템 & Loader (1GPU 최적화) ─────────────────
+num_workers       : 12            # ✅ 12 → 6 (1GPU 적절)
+pin_memory        : true
+persistent_workers: true
+seed             : 42
+validation_split : 0.2
 
-# ---------- Neptune Logging ----------
-enable_neptune: true
+# ─────────────────── 시각화 / 디버그 ────────────────
+debug            : false
+visualize        : true
+viz_freq         : 15            # ✅ 10 → 15 (조금 덜 자주)
+use_class_weights: true
+
+# ─────────────────── AMP 설정 ───────────
+amp_config:
+  enabled         : false
+  init_scale      : 1024.0         # ✅ 128 → 256 (1GPU 안정성)
+  growth_factor   : 1.2
+
+# ─────────────────── Neptune.ai 로깅 ────────────────
+enable_neptune    : true
 neptune:
-  enabled: true
-  project: "tersite1/STRAW"
-  api_token: "eyJhcGlfYWRkcmVzcyI6Imh0dHBzOi8vYXBwLm5lcHR1bmUuYWkiLCJhcGlfdXJsIjoiaHR0cHM6Ly9hcHAubmVwdHVuZS5haSIsImFwaV9rZXkiOiIyZGI1MDUzMi0xNWE5LTQxZTEtYTFkZS1jM2E3NzJiNzY3ZmEifQ=="
-  run_name: "straw_v5_cifar10_dvs"
-  tags: ["STRAW", "SNAP", "SNN", "CIFAR10-DVS", "v5"]
+  enabled         : true
+  project         : "tersite1/STRAW"
+  api_token       : "eyJhcGlfYWRkcmVzcyI6Imh0dHBzOi8vYXBwLm5lcHR1bmUuYWkiLCJhcGlfdXJsIjoiaHR0cHM6Ly9hcHAubmVwdHVuZS5haSIsImFwaV9rZXkiOiIyZGI1MDUzMi0xNWE5LTQxZTEtYTFkZS1jM2E3NzJiNzY3ZmEifQ=="
+  run_name        : "homo_cifar10dvs"
+  tags            : ["STRAW", "CIFAR10-DVS", "RTX3090", "1GPU", "Stable"]
+  log_frequency   : 5              # ✅ 1 → 5 (로깅 부하 감소)
 
-# ---------- Advanced Training Options ----------
-fp16: false
-use_ema: false
-ema_decay: 0.9999
+# ✅ 추가 필수 설정
+classifier_lr_multiplier : 2.0
+preserve_sparsity       : false
+
+# ─────────────────── TEST 전용 설정 ──────────────
+test:
+  batch_size        : 8            # ✅ 4 → 8 (1GPU 활용)
+  save_predictions  : true
+  detailed_analysis : true
+  visualize         : true
+  viz_samples       : 5
+  
+  tta:
+    enabled         : true
+    horizontal_flip : true
+    rotations       : [0, 180]      # ✅ 회전 각도 축소 (안정성)
+    scales          : [0.95, 1.0, 1.05]  # ✅ 스케일 범위 축소
+  
+  outputs:
+    confusion_matrix: true
+    class_report    : true
+    per_class_acc   : true
+    save_logits     : true
+    save_embeddings : false
+
+# ─────────────────── CIFAR10-DVS 클래스 정보 ────────────────
+class_names:
+  - airplane
+  - automobile  
+  - bird
+  - cat
+  - deer
+  - dog
+  - frog
+  - horse
+  - ship
+  - truck

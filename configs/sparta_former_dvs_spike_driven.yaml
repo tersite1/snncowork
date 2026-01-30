@@ -1,0 +1,86 @@
+# ==========================================================
+#  SPARTAFormer - DVS Gesture (Spike-Driven Mode)
+#  O(N) linear attention + Temporal Gating
+# ==========================================================
+
+# ─────────────────── Dataset ──────────────────────────────
+dataset_name     : dvs_gesture
+data_path        : /mnt/server7_hard3/snn_team/DvsGesture/events_np
+output_dir       : outputs/sparta_former_dvs_spike_driven
+
+# ─────────────────── Model ────────────────────────────────
+model_type       : sparta_former
+embed_dim        : 256
+depth            : 2
+num_heads        : 8
+
+# PLIF 활성화 (learnable tau)
+use_plif         : true
+
+# Temporal Attention (Spike-Driven + Gating)
+temporal_attention:
+  timing_weight    : 0.4              # α: 최초발화시점
+  interval_weight  : 0.3              # β: 발화간격
+  firing_weight    : 0.3              # γ: 발화율
+  bias_scale       : 1.0              # gating strength
+  learnable_weights: true
+  attention_mode   : spike_driven     # O(N) linear attention + gating
+
+# ─────────────────── Input ────────────────────────────────
+input_size       : 128
+in_channels      : 2
+num_classes      : 11
+time_steps       : 16
+
+# ─────────────────── Training ─────────────────────────────
+epochs           : 200
+batch_size       : 16
+lr               : 5.0e-4
+weight_decay     : 5.0e-2
+grad_clip        : 1.0
+dropout          : 0.1
+amp              : true
+
+# ─────────────────── SNN ──────────────────────────────────
+tau_mem          : 2.0
+threshold_scale  : 0.2
+surrogate_type   : super_spike
+
+# ─────────────────── Loss & Scheduler ─────────────────────
+loss_type        : crossentropy
+loss:
+  label_smoothing: 0.1
+
+scheduler        : cosine
+warmup_epochs    : 10
+min_lr           : 1.0e-6
+
+# ─────────────────── Data Augmentation ────────────────────
+data_aug:
+  enabled        : true
+  safe_spatial:
+    horizontal_flip: 0.5
+  nda_geometric:
+    enabled      : true
+    roll_range   : [-8, 8]
+    rotation_degrees: 25
+
+# ─────────────────── System ───────────────────────────────
+num_workers      : 8
+pin_memory       : true
+seed             : 42
+validation_split : 0.2
+
+# ─────────────────── Experiment Tag ───────────────────────
+experiment:
+  name           : "SPARTAFormer_SpikeDriven"
+  ablation       : "spike_driven"
+  description    : "O(N) Spike-Driven attention with temporal gating"
+
+# ─────────────────── WandB ───────────────────────────────────
+enable_wandb      : true
+wandb:
+  enabled         : true
+  project         : "sparta-former"
+  run_name        : null
+  tags            : ["SPARTAFormer", "DVS-Gesture", "SpikeDriven", "O(N)"]

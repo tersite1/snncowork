@@ -49,8 +49,6 @@ from .visualization import (
     extract_sc_attention_weights,
     visualize_sc_attention_map,
     visualize_timing_map,
-    visualize_spike_history,
-    visualize_multi_scale_features,
     comprehensive_snn_visualization
 )
 
@@ -186,8 +184,6 @@ __all__ = [
     'extract_sc_attention_weights',
     'visualize_sc_attention_map',
     'visualize_timing_map',
-    'visualize_spike_history',
-    'visualize_multi_scale_features',
     'comprehensive_snn_visualization',
     
     # Dataset utilities

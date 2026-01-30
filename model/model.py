@@ -1,336 +1,458 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from typing import Dict, Any, Optional, Tuple
+from typing import Dict, Tuple, Optional, Any
+import inspect
+# 내부 모듈 (동일 폴더의 layers.py 에서 import)
+from .layers import (
+    SENC,
+    MSP,
+    PatchGrouper,
+    LI,  # ✅ LI 주석 해제 (ablation study용)
+    SC,
+    FeedbackController,
+    SpikeInfo,
+)
 
-from .layers import SENC, MSP, LI, SC, SpikeInfo
 
 class STRAW(nn.Module):
     """
-    최적화된 STRAW: 4단계 파이프라인
-    SENC → MSP → LI → SC
-    
-    핵심 철학 보존:
-    - 발화율과 발화타이밍 기반 어텐션
-    - 경쟁적 스파이킹 (Lateral Inhibition)
-    - Adaptive threshold learning
-    - GPU 병렬화로 성능 최적화
+    STRAW v2 — **6‑stage spiking pipeline** (LI 활성화)
+
+        SENC → MSP → PatchGrouper → LI → SC → FeedbackController
     """
-    
-    def __init__(
-        self,
-        num_classes: int = 11,  # DVS Gesture 기본값
-        embed_dim: int = 384,
-        input_size: int = 128,
-        time_steps: int = 16,
-        patch_scales: list = [4, 8, 16],
-        tau_mem: float = 0.5,
-        threshold_scale: float = 0.5,
-        timing_temperature: float = 2.0,
-        dt: float = 1.0,
-        dropout: float = 0.2,
-        in_channels: int = 2,  # DVS 호환
-        adaptive_threshold: bool = True,
-        competition_strength: float = 1.0,
-        num_neighbors: int = 8
-    ):
+
+    def __init__(self, **kwargs) -> None:
         super().__init__()
         
+        # 기본값 딕셔너리
+        defaults = {
+            'num_classes': 11,
+            'input_size': 128,
+            'in_channels': 2,
+            'time_steps': 16,
+            'embed_dim': 384,
+            'patch_scales': (4, 8, 16),
+            'tau_mem': 2.0,
+            'threshold_scale': 0.5,
+            'dt': 1.0,
+            'adaptive_threshold': True,
+            'surrogate_type': 'super_spike',
+            'temperature': 1.0,
+            'target_activity': 0.15,
+            'competition_strength': 1.0,
+            'interval_beta': 0.7,
+            'sparsity_ratio_range': (0.3, 0.9),
+            'num_neighbors': 8,
+            'lambda_interval': 0.5,
+            'kappa_burst': 0.3,
+            'dropout': 0.2,
+            'debug': True,
+        }
+        
+        # kwargs로 기본값 업데이트
+        defaults.update(kwargs)
+        
+        # 매개변수 추출
+        num_classes = defaults['num_classes']
+        input_size = defaults['input_size']
+        in_channels = defaults['in_channels']
+        time_steps = defaults['time_steps']
+        embed_dim = defaults['embed_dim']
+        patch_scales = defaults['patch_scales']
+        tau_mem = defaults['tau_mem']
+        threshold_scale = defaults['threshold_scale']
+        dt = defaults['dt']
+        adaptive_threshold = defaults['adaptive_threshold']
+        surrogate_type = defaults['surrogate_type']
+        temperature = defaults['temperature']
+        target_activity = defaults['target_activity']
+        competition_strength = defaults['competition_strength']
+        interval_beta = defaults['interval_beta']
+        sparsity_ratio_range = defaults['sparsity_ratio_range']
+        num_neighbors = defaults['num_neighbors']
+        lambda_interval = defaults['lambda_interval']
+        kappa_burst = defaults['kappa_burst']
+        dropout = defaults['dropout']
+        debug = defaults['debug']
+        
+        self.debug = debug
         self.num_classes = num_classes
-        self.embed_dim = embed_dim
-        self.input_size = input_size
-        self.time_steps = time_steps
-        self.patch_scales = patch_scales
-        
-        print(f"[STRAW] 최적화된 4단계 파이프라인 초기화:")
-        print(f"  SENC → MSP → LI → SC (GPU 병렬화)")
-        print(f"  num_classes={num_classes}, embed_dim={embed_dim}")
-        print(f"  time_steps={time_steps}, competition_strength={competition_strength}")
-        
-        # Phase 1: 최적화된 Spike Encoding Network
+
+        # ------------------------- ➊ ENCODER ------------------------- #
+        # SENC : 최신 시그니처에 맞게 **필수 인수만** 전달
         self.senc = SENC(
-            in_channels=in_channels,
+            in_channels=2,
             embed_dim=embed_dim,
             input_size=input_size,
-            spatial_down=16,
             time_steps=time_steps,
-            threshold_scale=threshold_scale,
-            tau_mem=tau_mem,
-            adaptive_threshold=adaptive_threshold,
-            dt=dt,
-            surrogate_type='super_spike'
+            # 나머지 하이퍼파라미터는 SENC 가 무시—호환성 유지를 위해
         )
-        
-        # Phase 2: Multi-Scale Processing
-        self.msp = MSP(
-            embed_dim=embed_dim,
-            patch_scales=patch_scales
-        )
-        
-        # Phase 3: 최적화된 Lateral Inhibition (핵심!)
+
+        # ------------------------- ➋ MSP ---------------------------- #
+        self.msp = MSP(embed_dim=embed_dim, patch_scales=list(patch_scales))
+
+        # ------------------------- ➌ PATCH GROUP -------------------- #
+        self.grouper = PatchGrouper()
+
+        # ------------------------- ➍ LATERAL INHIBITION ------------- #
         self.li = LI(
             embed_dim=embed_dim,
             competition_strength=competition_strength,
-            num_neighbors=num_neighbors
+            interval_beta=interval_beta,
+            sparsity_ratio_range=sparsity_ratio_range,
         )
-        
-        # Phase 4: 최적화된 Spike Classifier
-        self.sc = SC(
-            embed_dim=embed_dim,
-            num_classes=num_classes
-        )
-        
-        # Dropout
+        if self.debug:
+            print(f"[INFO] Using Dynamic LI with sparsity_ratio_range={sparsity_ratio_range}")
+
+        # ------------------------- ➎ CLASSIFIER --------------------- #
+        self.sc = SC(embed_dim=embed_dim, num_classes=num_classes)
+
+        # ------------------------- ➏ FEEDBACK ----------------------- #
+        self.fb = FeedbackController(feature_dim=embed_dim, alpha_pos=0.2)
+
         self.dropout = nn.Dropout(dropout)
-        
-        # 가중치 초기화
         self.apply(self._init_weights)
-        
-    
-    def _init_weights(self, m):
-        """가중치 초기화"""
+
+
+    # ================================================================
+    # weight 초기화 util
+    # ================================================================
+    @staticmethod
+    def _init_weights(m):
         if isinstance(m, nn.Linear):
-            nn.init.trunc_normal_(m.weight, std=0.02)
+            nn.init.xavier_uniform_(m.weight)
             if m.bias is not None:
-                nn.init.constant_(m.bias, 0)
-        elif isinstance(m, nn.LayerNorm):
-            nn.init.constant_(m.bias, 0)
-            nn.init.constant_(m.weight, 1.0)
+                nn.init.zeros_(m.bias)
         elif isinstance(m, nn.Conv2d):
-            nn.init.kaiming_normal_(m.weight, mode='fan_out', nonlinearity='relu')
+            nn.init.kaiming_normal_(m.weight, mode="fan_out", nonlinearity="relu")
             if m.bias is not None:
-                nn.init.constant_(m.bias, 0)
+                nn.init.zeros_(m.bias)
+        elif isinstance(m, nn.LayerNorm):
+            nn.init.ones_(m.weight)
+            nn.init.zeros_(m.bias)
 
-    def forward(self, x: torch.Tensor, return_mapping_info: bool = False) -> torch.Tensor:
-        """
-        최적화된 Forward pass
-        
-        Args:
-            x: Input tensor [B, T, C, H, W] 또는 [B, C, H, W]
-            return_mapping_info: 디버깅 정보 반환 여부
-            
-        Returns:
-            logits: [B, num_classes]
-        """
-        
-        print(f"\n[STRAW_FORWARD]")
-        print(f"[STRAW_FORWARD] 입력: {x.shape}")
-        
-        # 차원 처리
+    # ================================================================
+    # forward
+    # ================================================================
+    def forward(
+        self,
+        x: torch.Tensor,
+        *,
+        return_mapping_info: bool = False,
+    ) -> Tuple[torch.Tensor, Optional[Dict[str, Any]]]:
+
         if x.dim() == 4:
-            x = x.unsqueeze(1)  # [B, C, H, W] → [B, 1, C, H, W]
+            x = x.unsqueeze(1)  # [B,C,H,W] → [B,1,C,H,W]
         B, T, C, H, W = x.shape
-        
-        print(f"[STRAW_FORWARD] 입력 통계: min={x.min():.4f}, max={x.max():.4f}, mean={x.mean():.4f}")
-        print(f"[STRAW_FORWARD] 스파이크 비율: {(x > 0).float().mean()*100:.2f}%")
-        
-        # Phase 1: 최적화된 Spike Encoding
-        print(f"[STRAW_FORWARD] Phase 1: SENC (최적화된 Spike Encoding)")
-        global_spike_info = self.senc(x)
-        print(f"[STRAW_FORWARD] SENC 출력: {global_spike_info.firing_rate.shape}")
-        print(f"[STRAW_FORWARD] SENC 발화율: mean={global_spike_info.firing_rate.mean():.6f}, "
-              f"std={global_spike_info.firing_rate.std():.6f}")
-        
-        # Phase 2: Multi-Scale Processing
-        print(f"[STRAW_FORWARD] Phase 2: MSP (Multi-Scale Processing)")
-        multi_scale_spike_infos = self.msp(global_spike_info)
-        print(f"[STRAW_FORWARD] MSP 출력: {len(multi_scale_spike_infos)}개 스케일")
-        for i, info in enumerate(multi_scale_spike_infos):
-            print(f"[STRAW_FORWARD]   스케일 {i}: {info.firing_rate.shape}, "
-                  f"발화율 평균={info.firing_rate.mean():.6f}")
-        
-        # Phase 3: 최적화된 Lateral Inhibition (첫 번째 스케일만 사용)
-        print(f"[STRAW_FORWARD] Phase 3: LI (최적화된 Lateral Inhibition)")
-        if multi_scale_spike_infos:
-            local_spike_info = multi_scale_spike_infos[0]  # 첫 번째 스케일 사용
-            inhibited_spike_info = self.li(local_spike_info)
-            print(f"[STRAW_FORWARD] LI 출력: {inhibited_spike_info.firing_rate.shape}")
-            print(f"[STRAW_FORWARD] LI 후 발화율: mean={inhibited_spike_info.firing_rate.mean():.6f}, "
-                  f"std={inhibited_spike_info.firing_rate.std():.6f}")
-            
-            # Dropout 적용
-            inhibited_spike_info = inhibited_spike_info._replace(
-                firing_rate=self.dropout(inhibited_spike_info.firing_rate)
-            )
-            
-            final_spike_info = inhibited_spike_info
-        else:
-            print(f"[STRAW_FORWARD] ⚠️ MSP 출력 없음, global_spike_info 사용")
-            final_spike_info = global_spike_info
-        
-        # Phase 4: 최적화된 Spike Classifier
-        print(f"[STRAW_FORWARD] Phase 4: SC (최적화된 Spike Classifier)")
-        logits = self.sc(final_spike_info)
-        
-        print(f"[STRAW_FORWARD] 최종 logits: {logits.shape}")
-        print(f"[STRAW_FORWARD] Logits 범위: [{logits.min():.3f}, {logits.max():.3f}]")
-        print(f"[STRAW_FORWARD] 예측 분포: {F.softmax(logits, dim=-1)[0][:5].tolist()}")
-        print(f"[STRAW_FORWARD] === 최적화된 4단계 Forward 완료 ===\n")
-        
+
+        if self.debug:
+            print("\n[STRAW] ── Forward start (Dynamic LI ENABLED) ──────────")
+            print(f" · input shape         : {x.shape}")
+            print(f" · spike ratio         : {(x > 0).float().mean()*100:.2f}%")
+
+        # ➊ SENC
+        g_info = self.senc(x)
+        if self.debug:
+            print("[1] SENC   »", g_info.firing_rate.shape,
+                  f"fr μ={g_info.firing_rate.mean():.4f}")
+
+        # ➋ MSP
+        multi_infos = self.msp(g_info)
+        if self.debug:
+            for i, si in enumerate(multi_infos):
+                print(f"[2] MSP[{i}]»", si.firing_rate.shape,
+                      f"fr μ={si.firing_rate.mean():.4f}")
+
+        # ➌ 그룹핑
+        comb_info = self.grouper(multi_infos)
+        if self.debug:
+            print("[3] Group »", comb_info.firing_rate.shape)
+
+        # ➍ Dynamic LI
+        li_info = self.li(comb_info)
+        li_info = li_info._replace(firing_rate=self.dropout(li_info.firing_rate))
+        if self.debug:
+            print("[4] Dynamic LI »", li_info.firing_rate.shape,
+                  f"fr μ={li_info.firing_rate.mean():.4f}")
+            if hasattr(self.li, 'ratio_history') and self.li.ratio_history:
+                print(f"    Recent sparsity ratio: {self.li.ratio_history[-1]:.1%}")
+
+        # ➎ Classifier
+        logits = self.sc(li_info)
+        if self.debug:
+            print("[5] SC    » logits", logits.shape,
+                  f"logits ∈[{logits.min():.2f},{logits.max():.2f}]")
+
+        # ➏ Feedback (train‑time)
+        if self.training:
+            self.fb(self.senc, li_info, self.sc.attention_map)
+            if self.debug:
+                print("[6] FB    » thresholds updated (runtime)")
+
+        if self.debug:
+            print("[STRAW] ── Forward done (Dynamic LI ENABLED) ───────────\n")
+
         if return_mapping_info:
-            mapping_info = {
-                'global_spike_info': global_spike_info,
-                'multi_scale_spike_infos': multi_scale_spike_infos,
-                'final_spike_info': final_spike_info,
-                'pipeline': 'SENC → MSP → LI → SC (Optimized)',
-                'lateral_inhibition_enabled': True,
-                'timing_attention_enabled': True,
-                'optimizations': ['seq_to_ann', 'vectorized_neighbors', 'register_buffer', 'sew_residual']
+            return logits, {
+                "global": g_info,
+                "multi_scale": multi_infos,
+                "grouped": comb_info,
+                "after_li": li_info,
+                "final": li_info,
             }
-            return logits, mapping_info
-        else:
-            return logits
+        return logits, None
 
-    def forward_with_info(self, x: torch.Tensor) -> Tuple[torch.Tensor, SpikeInfo]:
-        """training.py 호환을 위한 메서드"""
+    # ---------------------------------------------------------------
+    def forward_with_info(self, x: torch.Tensor) -> Tuple[torch.Tensor, Optional[SpikeInfo]]:
         logits, mapping_info = self.forward(x, return_mapping_info=True)
-        return logits, mapping_info['final_spike_info']
+        spike_info = None
+        if mapping_info and 'after_li' in mapping_info:
+            li = mapping_info['after_li']
+            spike_info = li._replace(
+                firing_rate=li.firing_rate.detach(),
+                timing_map=None if li.timing_map is None else li.timing_map.detach(),
+                interval_map=None if li.interval_map is None else li.interval_map.detach(),
+            )
+        return logits, spike_info
 
-    def get_complexity_stats(self) -> Dict:
-        """모델 복잡도 통계"""
-        total_params = sum(p.numel() for p in self.parameters())
-        trainable_params = sum(p.numel() for p in self.parameters() if p.requires_grad)
-        
-        # 레이어별 파라미터
-        layer_stats = {}
-        for name, module in [('SENC', self.senc), ('MSP', self.msp), 
-                           ('LI', self.li), ('SC', self.sc)]:
-            layer_params = sum(p.numel() for p in module.parameters())
-            layer_stats[name] = layer_params
-        
-        return {
-            'total_parameters': total_params,
-            'trainable_parameters': trainable_params,
-            'layer_parameters': layer_stats,
-            'model_size_mb': total_params * 4 / (1024 * 1024),
-            'pipeline_stages': 4,
-            'optimizations': ['GPU_parallelized', 'seq_to_ann', 'vectorized']
+    # ---------------------------------------------------------------
+    def get_complexity_stats(self) -> Dict[str, Any]:
+        layer_map = {
+            "SENC": self.senc,
+            "MSP": self.msp,
+            "Group": self.grouper,
+            "Dynamic_LI": self.li,
+            "SC": self.sc,
+            "FB": self.fb,
         }
+        layer_params = {k: sum(p.numel() for p in m.parameters()) for k, m in layer_map.items()}
+        total = sum(layer_params.values())
+        trainable = sum(p.numel() for p in self.parameters() if p.requires_grad)
+        return dict(total_parameters=total, trainable_parameters=trainable, layer_parameters=layer_params)
 
-    def get_snn_stats(self) -> Dict:
-        """SNN 통계 정보"""
-        stats = {}
+# ===================================================================== #
+#                               FACTORY                                #
+# ===================================================================== #
+# ===================================================================== #
+#                               FACTORY                                #
+# ===================================================================== #
+def create_straw_model(cfg=None, **override_kwargs) -> STRAW:
+    """
+    Factory 함수 — num_classes 매개변수 추적 디버깅 버전 (안전한 self 제거)
+    """
+    
+    print("=" * 80)
+    print("[DEBUG] create_straw_model 함수 시작")
+    print(f"[DEBUG] cfg 타입: {type(cfg)}")
+    print(f"[DEBUG] override_kwargs: {override_kwargs}")
+    print("=" * 80)
+    
+    # STRAW 생성자의 실제 시그니처 검사
+    straw_signature = inspect.signature(STRAW.__init__)
+    straw_params = list(straw_signature.parameters.keys())
+    
+    print(f"[DEBUG] 원본 매개변수 리스트: {straw_params}")
+    
+    # 안전한 'self' 제거 - 존재하는 경우만 제거
+    if 'self' in straw_params:
+        straw_params.remove('self')
+        print(f"[DEBUG] 'self' 제거 후 매개변수 리스트: {straw_params}")
+    else:
+        print(f"[DEBUG] 'self'가 매개변수 리스트에 없음: {straw_params}")
+    
+    print(f"[DEBUG] STRAW 생성자가 받는 매개변수들: {straw_params}")
+    
+    # 기본값 딕셔너리 생성
+    final_params = {}
+    
+    # 각 매개변수별로 기본값 설정
+    param_defaults = {
+        'num_classes': 11,
+        'model_size': "base",
+        'input_size': 128,
+        'time_steps': 16,
+        'in_channels': 2,
+        'competition_strength': 1.0,
+        'interval_beta': 0.7,
+        'sparsity_ratio_range': (0.3, 0.9),
+        'patch_scales': [4, 8, 16],
+        'embed_dim': 384,
+        'dropout': 0.2,
+        'debug': True,
+        'tau_mem': 2.0,
+        'threshold_scale': 0.5,
+        'dt': 1.0,
+        'adaptive_threshold': True,
+        'surrogate_type': "super_spike",
+        'temperature': 1.0,
+        'target_activity': 0.15,
+        'num_neighbors': 8,
+        'lambda_interval': 0.5,
+        'kappa_burst': 0.3,
+    }
+    
+    # STRAW 생성자가 실제로 받는 매개변수만 선별
+    for param_name in straw_params:
+        if param_name in param_defaults:
+            final_params[param_name] = param_defaults[param_name]
+            if param_name == 'num_classes':
+                print(f"[DEBUG] ✅ num_classes 기본값 설정: {param_defaults[param_name]}")
+    
+    # config에서 값 추출
+    if cfg is not None:
+        print(f"[DEBUG] Config 객체 처리 시작...")
         
-        # SENC LIF 통계
-        if hasattr(self.senc.patch_lif, 'activity_tracker'):
-            stats['senc_activity'] = self.senc.patch_lif.activity_tracker.mean().item()
+        # cfg의 모든 속성 출력
+        if hasattr(cfg, '__dict__'):
+            print(f"[DEBUG] cfg 속성들: {list(cfg.__dict__.keys())}")
+            if 'num_classes' in cfg.__dict__:
+                print(f"[DEBUG] cfg.num_classes 발견: {cfg.__dict__['num_classes']}")
         
-        return stats
-
-# ================== Model Factory (그대로 유지) ==================
-def create_straw_model(
-    num_classes: int = 11,
-    model_size: str = 'base',
-    input_size: int = 128,
-    time_steps: int = 16,
-    # ✅ 추가: config에서 받아올 파라미터들
-    competition_strength: float = 1.0,
-    num_neighbors: int = 8,
-    patch_scales: list = None,
-    embed_dim: int = None,
-    **kwargs
-) -> STRAW:
-    """Config 기반 STRAW 모델 생성"""
+        config_mapping = {
+            'num_classes': 'num_classes',
+            'model_size': 'model_size',
+            'input_size': 'input_size',
+            'time_steps': 'time_steps',
+            'in_channels': 'in_channels',
+            'embed_dim': 'embed_dim',
+            'patch_scales': 'patch_scales',
+            'dropout': 'dropout',
+            'tau_mem': 'tau_mem',
+            'threshold_scale': 'threshold_scale',
+            'dt': 'dt',
+            'adaptive_threshold': 'adaptive_threshold',
+            'surrogate_type': 'surrogate_type',
+            'target_activity': 'target_activity',
+            'competition_strength': 'competition_strength',
+            'num_neighbors': 'num_neighbors',
+            'lambda_interval': 'lambda_interval',
+            'kappa_burst': 'kappa_burst',
+        }
+        
+        for config_key, param_key in config_mapping.items():
+            if param_key in final_params and hasattr(cfg, config_key):
+                value = getattr(cfg, config_key)
+                if value is not None:
+                    old_value = final_params[param_key]
+                    final_params[param_key] = value
+                    if param_key == 'num_classes':
+                        print(f"[DEBUG] 🔥 num_classes CONFIG에서 덮어쓰기: {old_value} → {value}")
+        
+        # sparse_ratio 특별 처리
+        if 'sparsity_ratio_range' in final_params and hasattr(cfg, 'sparse_ratio'):
+            sparse_ratio = cfg.sparse_ratio
+            if sparse_ratio is not None:
+                old_value = final_params['sparsity_ratio_range']
+                final_params['sparsity_ratio_range'] = (
+                    max(0.1, sparse_ratio - 0.15), 
+                    min(0.9, sparse_ratio + 0.15)
+                )
+                print(f"[DEBUG] sparsity_ratio_range CONFIG에서 계산: {old_value} → {final_params['sparsity_ratio_range']}")
     
-    # ✅ 수정: 하드코딩 제거, config 우선 사용
-    if patch_scales is None:
-        patch_scales = [4, 8, 16]  # 기본값만
+    # override_kwargs 적용
+    print(f"[DEBUG] override_kwargs 처리 시작...")
+    for key, value in override_kwargs.items():
+        print(f"[DEBUG] override_kwargs 키: {key} = {value}")
+        if key in final_params and value is not None:
+            old_value = final_params[key]
+            final_params[key] = value
+            if key == 'num_classes':
+                print(f"[DEBUG] 🚨 num_classes KWARGS에서 덮어쓰기: {old_value} → {value}")
     
-    if embed_dim is None:
-        # 기본 embed_dim만 설정
-        size_to_embed = {'tiny': 192, 'small': 256, 'base': 384, 'large': 512}
-        embed_dim = size_to_embed.get(model_size, 384)
+    # embed_dim 자동 계산
+    if 'embed_dim' in final_params and final_params['embed_dim'] is None:
+        size2emb = {"tiny": 192, "small": 256, "base": 384, "large": 512}
+        model_size = final_params.get('model_size', 'base')
+        final_params['embed_dim'] = size2emb.get(model_size, 384)
+        print(f"[DEBUG] embed_dim 자동 계산: {final_params['embed_dim']}")
     
-    # ✅ 수정: config 값들 직접 사용 (size_configs 제거)
-    return STRAW(
-        num_classes=num_classes,
-        input_size=input_size,
-        time_steps=time_steps,
-        embed_dim=embed_dim,
-        patch_scales=patch_scales,
-        competition_strength=competition_strength,  # ✅ config에서 직접
-        num_neighbors=num_neighbors,                # ✅ config에서 직접
-        **kwargs
-    )
+    # patch_scales 리스트 변환
+    if 'patch_scales' in final_params and not isinstance(final_params['patch_scales'], list):
+        final_params['patch_scales'] = list(final_params['patch_scales'])
+    
+    # STRAW 생성자가 실제로 받는 매개변수만 필터링
+    filtered_params = {k: v for k, v in final_params.items() if k in straw_params}
+    
+    # 최종 디버깅 정보 출력
+    print("=" * 80)
+    print("[DEBUG] 🎯 최종 매개변수 상태")
+    print(f"[DEBUG] STRAW에 전달될 매개변수 개수: {len(filtered_params)}")
+    print(f"[DEBUG] 전달될 매개변수 키들: {list(filtered_params.keys())}")
+    
+    # num_classes 관련 최종 정보
+    if 'num_classes' in filtered_params:
+        print(f"[DEBUG] ⭐ 최종 num_classes 값: {filtered_params['num_classes']}")
+        print(f"[DEBUG] ⭐ num_classes 타입: {type(filtered_params['num_classes'])}")
+    else:
+        print(f"[DEBUG] ❌ num_classes가 filtered_params에 없음!")
+    
+    # filtered_params를 키=값 형태로 출력
+    for key, value in filtered_params.items():
+        print(f"[DEBUG] {key} = {value}")
+    
+    print("=" * 80)
+    
+    # 매개변수 중복 검사
+    param_names = list(filtered_params.keys())
+    duplicate_check = {}
+    for name in param_names:
+        if name in duplicate_check:
+            print(f"[ERROR] 🔥 중복된 매개변수 발견: {name}")
+        duplicate_check[name] = True
+    
+    # STRAW 인스턴스 생성
+    try:
+        print(f"[DEBUG] STRAW 생성 시도...")
+        print(f"[DEBUG] 전달할 매개변수 dict: {filtered_params}")
+        
+        # 매개변수를 하나씩 출력
+        print("[DEBUG] STRAW(**filtered_params) 호출:")
+        for k, v in filtered_params.items():
+            print(f"[DEBUG]   {k}={v}")
+        
+        return STRAW(**filtered_params)
+        
+    except TypeError as e:
+        print(f"[ERROR] 🚨 STRAW 생성 실패: {e}")
+        print(f"[ERROR] 전달된 매개변수: {filtered_params}")
+        
+        # 에러 세부 분석
+        error_str = str(e)
+        if "multiple values" in error_str:
+            print(f"[ERROR] 매개변수 중복 에러 발생!")
+            print(f"[ERROR] 에러 메시지: {error_str}")
+            
+            # 어떤 매개변수가 중복인지 찾기
+            import re
+            match = re.search(r"argument '(\w+)'", error_str)
+            if match:
+                duplicate_param = match.group(1)
+                print(f"[ERROR] 중복된 매개변수: {duplicate_param}")
+        
+        raise
 
+# quick aliases
+straw_tiny  = lambda **kw: create_straw_model(model_size="tiny",  **kw)
+straw_small = lambda **kw: create_straw_model(model_size="small", **kw)
+straw_base  = lambda **kw: create_straw_model(model_size="base",  **kw)
+straw_large = lambda **kw: create_straw_model(model_size="large", **kw)
 
-# ================== 편의 함수들 (그대로 유지) ==================
-def straw_tiny(num_classes: int = 11, **kwargs) -> STRAW:
-    return create_straw_model(num_classes, 'tiny', **kwargs)
-
-def straw_small(num_classes: int = 11, **kwargs) -> STRAW:
-    return create_straw_model(num_classes, 'small', **kwargs)
-
-def straw_base(num_classes: int = 11, **kwargs) -> STRAW:
-    return create_straw_model(num_classes, 'base', **kwargs)
-
-def straw_large(num_classes: int = 11, **kwargs) -> STRAW:
-    return create_straw_model(num_classes, 'large', **kwargs)
 
 def print_model_summary(model: STRAW):
-    """모델 요약 출력 (기존 함수명 유지)"""
     stats = model.get_complexity_stats()
-    
-    print("=" * 60)
-    print("STRAW Model Summary")
-    print("=" * 60)
-    print(f"Pipeline: SENC → MSP → LI → SC (4단계)")
-    print(f"최적화: GPU 병렬화, seq_to_ann, 벡터화")
-    print()
-    print(f"Parameters:")
-    print(f"  • Total: {stats['total_parameters']:,}")
-    print(f"  • Trainable: {stats['trainable_parameters']:,}")
-    print(f"  • Model Size: {stats['model_size_mb']:.1f} MB")
-    print()
-    print(f"Layer-wise Parameters:")
-    for layer, params in stats['layer_parameters'].items():
-        print(f"  • {layer}: {params:,}")
-    print()
-    print(f"Key Features:")
-    print(f"  • 발화율 + 타이밍 기반 어텐션 ✓")
-    print(f"  • GPU 병렬화된 Lateral Inhibition ✓") 
-    print(f"  • Adaptive Threshold Learning ✓")
-    print(f"  • seq_to_ann 시간 최적화 ✓")
-    print(f"  • 벡터화된 이웃 탐색 ✓")
-    print(f"  • SEW Residual Connection ✓")
-    print("=" * 60)
+    print("\n=========== STRAW Summary (Dynamic LI ENABLED) ===========")
+    for k, v in stats["layer_parameters"].items():
+        print(f"{k:>12}: {v/1e6:6.2f} M params")
+    print(f"         TOTAL: {stats['total_parameters']/1e6:6.2f} M | "
+          f"trainable {stats['trainable_parameters']/1e6:6.2f} M")
 
-# ❌ test_simplified_model 함수는 제거하거나 다른 이름으로 변경
-# 또는 실제로 필요하다면 아래와 같이 정의:
 
-def test_model_compatibility():
-    """모델 호환성 테스트 (이름 변경)"""
-    print("[TEST] STRAW 모델 테스트...")
-    
-    try:
-        # 모델 생성
-        model = straw_base(num_classes=11, input_size=128, time_steps=16)
-        model.eval()
-        
-        # 테스트 입력
-        x = torch.randn(2, 16, 2, 128, 128)
-        print(f"[TEST] 입력: {x.shape}")
-        
-        with torch.no_grad():
-            logits = model(x)
-            print(f"[TEST] ✅ 출력: {logits.shape}")
-            
-            stats = model.get_complexity_stats()
-            print(f"[TEST] ✅ 파라미터: {stats['total_parameters']:,}")
-            
-        print("[TEST] ✅ 모든 테스트 통과!")
-        return True
-        
-    except Exception as e:
-        print(f"[TEST] ❌ 테스트 실패: {e}")
-        return False
-
+# smoke‑test ------------------------------------------------------------
 if __name__ == "__main__":
-    success = test_model_compatibility()  # 함수명 변경
-    
-    if success:
-        print("\n🚀 STRAW 모델 완성!")
-        model = straw_base(num_classes=11)
-        print_model_summary(model)
-    else:
-        print("\n❌ 추가 수정 필요")
+    net = straw_base(debug=True)  # debug=True → LI 동작 로그
+    x = torch.randn(1, 16, 2, 128, 128)
+    with torch.no_grad():
+        y, mapping_info = net(x, return_mapping_info=True)
+    print("Smoke‑test ok →", y.shape)
+    print("Dynamic LI output shape:", mapping_info['after_li'].firing_rate.shape)

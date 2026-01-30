@@ -55,6 +55,9 @@ python train.py --cfg configs/simple_sparta_dvs.yaml
 
 # STRAW baseline
 python train.py --cfg configs/base.yaml
+
+추천
+CUDA_VISIBLE_DEVICES=4,5,6,7 python train.py --cfg configs/sparta_former_dvs_spike_driven.yaml
 ```
 
 ### Multi-GPU Training (DDP)
